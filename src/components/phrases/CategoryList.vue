@@ -1,0 +1,66 @@
+<script setup lang="ts">
+const CATEGORIES = ['all', 'greetings', 'reactions', 'opinions', 'slang', 'idioms', 'filler-words']
+
+const props = defineProps<{ modelValue: string }>()
+const emit = defineEmits<{ 'update:modelValue': [category: string] }>()
+</script>
+
+<template>
+  <div class="category-list">
+    <button
+      v-for="cat in CATEGORIES"
+      :key="cat"
+      class="category-chip"
+      :class="{ active: modelValue === cat }"
+      @click="emit('update:modelValue', cat)"
+    >
+      {{ cat === 'all' ? 'All' : cat.charAt(0).toUpperCase() + cat.slice(1) }}
+    </button>
+  </div>
+</template>
+
+<style scoped>
+.category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.category-chip {
+  padding: 0.35rem 0.9rem;
+  border-radius: 20px;
+  border: 1.5px solid #d0d7de;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: #555;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.category-chip:hover {
+  border-color: #4361ee;
+  color: #4361ee;
+}
+
+.category-chip.active {
+  background: #4361ee;
+  border-color: #4361ee;
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  .category-list {
+    gap: 0.35rem;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.25rem;
+  }
+
+  .category-chip {
+    flex-shrink: 0;
+  }
+}
+</style>

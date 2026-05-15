@@ -1,0 +1,1244 @@
+[
+  {
+    "id": "s-001",
+    "english": "I get up every morning at seven o'clock.",
+    "german": "Ich stehe jeden Morgen um sieben Uhr auf.",
+    "words": [
+      "w-001"
+    ],
+    "distractors": [
+      "w-004",
+      "w-008",
+      "w-093"
+    ],
+    "category": "daily-life",
+    "grammarFocus": "Trennbare Verben",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-002",
+    "english": "We have breakfast together at eight o'clock.",
+    "german": "Wir frühstücken zusammen um acht Uhr.",
+    "words": [
+      "w-004",
+      "w-090"
+    ],
+    "distractors": [
+      "w-001",
+      "w-007"
+    ],
+    "category": "daily-life",
+    "grammarFocus": "Präsens",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-003",
+    "english": "Her apartment is very cozy.",
+    "german": "Ihre Wohnung ist sehr gemütlich.",
+    "words": [
+      "w-003"
+    ],
+    "distractors": [
+      "w-002",
+      "w-006"
+    ],
+    "category": "daily-life",
+    "grammarFocus": "Adjektive",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-004",
+    "english": "I still need to get a few things done.",
+    "german": "Ich muss noch einige Dinge erledigen.",
+    "words": [
+      "w-005"
+    ],
+    "distractors": [
+      "w-001",
+      "w-008",
+      "w-075"
+    ],
+    "category": "daily-life",
+    "grammarFocus": "Modalverben",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-005",
+    "english": "We go to the airport by bus.",
+    "german": "Wir fahren zum Flughafen mit dem Bus.",
+    "words": [
+      "w-009"
+    ],
+    "distractors": [
+      "w-011",
+      "w-077",
+      "w-092"
+    ],
+    "category": "travel",
+    "grammarFocus": "Dativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-006",
+    "english": "I forgot my ticket.",
+    "german": "Ich habe meine Fahrkarte vergessen.",
+    "words": [
+      "w-010"
+    ],
+    "distractors": [
+      "w-060",
+      "w-009"
+    ],
+    "category": "travel",
+    "grammarFocus": "Perfekt",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-007",
+    "english": "You have to change at the main station.",
+    "german": "Sie müssen am Hauptbahnhof umsteigen.",
+    "words": [
+      "w-012"
+    ],
+    "distractors": [
+      "w-011",
+      "w-092"
+    ],
+    "category": "travel",
+    "grammarFocus": "Modalverben + Trennbare Verben",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-008",
+    "english": "The accommodation was affordable and clean.",
+    "german": "Die Unterkunft war günstig und sauber.",
+    "words": [
+      "w-014",
+      "w-071"
+    ],
+    "distractors": [
+      "w-003",
+      "w-062"
+    ],
+    "category": "travel",
+    "grammarFocus": "Adjektive",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-009",
+    "english": "The train was 20 minutes late.",
+    "german": "Der Zug hat sich um 20 Minuten verspätet.",
+    "words": [
+      "w-015",
+      "w-092"
+    ],
+    "distractors": [
+      "w-059",
+      "w-077"
+    ],
+    "category": "travel",
+    "grammarFocus": "Reflexivverben + Perfekt",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-010",
+    "english": "What is your profession?",
+    "german": "Was ist Ihr Beruf?",
+    "words": [
+      "w-016"
+    ],
+    "distractors": [
+      "w-017",
+      "w-097"
+    ],
+    "category": "work",
+    "grammarFocus": "Fragen",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-011",
+    "english": "His salary has risen this year.",
+    "german": "Sein Gehalt ist in diesem Jahr gestiegen.",
+    "words": [
+      "w-017"
+    ],
+    "distractors": [
+      "w-016",
+      "w-098"
+    ],
+    "category": "work",
+    "grammarFocus": "Perfekt",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-012",
+    "english": "She applied for the position.",
+    "german": "Sie hat sich um die Stelle beworben.",
+    "words": [
+      "w-018"
+    ],
+    "distractors": [
+      "w-057",
+      "w-020"
+    ],
+    "category": "work",
+    "grammarFocus": "Reflexivverben + Perfekt",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-013",
+    "english": "The meeting takes one hour.",
+    "german": "Die Besprechung dauert eine Stunde.",
+    "words": [
+      "w-019"
+    ],
+    "distractors": [
+      "w-085",
+      "w-094"
+    ],
+    "category": "work",
+    "grammarFocus": "Präsens",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-014",
+    "english": "He quit his job.",
+    "german": "Er hat seine Stelle gekündigt.",
+    "words": [
+      "w-020"
+    ],
+    "distractors": [
+      "w-022",
+      "w-018"
+    ],
+    "category": "work",
+    "grammarFocus": "Perfekt",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-015",
+    "english": "Can I see the menu please?",
+    "german": "Kann ich bitte die Speisekarte sehen?",
+    "words": [
+      "w-023"
+    ],
+    "distractors": [
+      "w-025",
+      "w-081"
+    ],
+    "category": "food",
+    "grammarFocus": "Modalverben + Höflichkeit",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-016",
+    "english": "I'll order the dish of the day.",
+    "german": "Ich bestelle das Tagesgericht.",
+    "words": [
+      "w-024"
+    ],
+    "distractors": [
+      "w-023",
+      "w-079"
+    ],
+    "category": "food",
+    "grammarFocus": "Präsens",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-017",
+    "english": "Can you please bring the bill?",
+    "german": "Können Sie bitte die Rechnung bringen?",
+    "words": [
+      "w-025"
+    ],
+    "distractors": [
+      "w-026",
+      "w-023"
+    ],
+    "category": "food",
+    "grammarFocus": "Modalverben + Höflichkeit",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-018",
+    "english": "Do you have vegetarian dishes?",
+    "german": "Haben Sie vegetarische Gerichte?",
+    "words": [
+      "w-027"
+    ],
+    "distractors": [
+      "w-082",
+      "w-080"
+    ],
+    "category": "food",
+    "grammarFocus": "Fragen",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-019",
+    "english": "I need to go to the doctor.",
+    "german": "Ich muss zum Arzt gehen.",
+    "words": [
+      "w-029"
+    ],
+    "distractors": [
+      "w-085",
+      "w-032"
+    ],
+    "category": "health",
+    "grammarFocus": "Modalverben + Dativ",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-020",
+    "english": "The doctor gives me a prescription.",
+    "german": "Der Arzt gibt mir ein Rezept.",
+    "words": [
+      "w-029",
+      "w-030"
+    ],
+    "distractors": [
+      "w-032",
+      "w-033"
+    ],
+    "category": "health",
+    "grammarFocus": "Dativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-021",
+    "english": "I have an allergy to nuts.",
+    "german": "Ich habe eine Allergie gegen Nüsse.",
+    "words": [
+      "w-063"
+    ],
+    "distractors": [
+      "w-064",
+      "w-031"
+    ],
+    "category": "health",
+    "grammarFocus": "Akkusativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-022",
+    "english": "The doctor treats the injury.",
+    "german": "Der Arzt behandelt die Verletzung.",
+    "words": [
+      "w-029",
+      "w-065"
+    ],
+    "distractors": [
+      "w-030",
+      "w-083"
+    ],
+    "category": "health",
+    "grammarFocus": "Präsens",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-023",
+    "english": "In my opinion, that is a good idea.",
+    "german": "Meiner Meinung nach ist das eine gute Idee.",
+    "words": [
+      "w-035"
+    ],
+    "distractors": [
+      "w-068",
+      "w-069"
+    ],
+    "category": "opinions",
+    "grammarFocus": "Genitiv",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-024",
+    "english": "I am very disappointed with this result.",
+    "german": "Ich bin sehr enttäuscht von diesem Ergebnis.",
+    "words": [
+      "w-036",
+      "w-066"
+    ],
+    "distractors": [
+      "w-037",
+      "w-040"
+    ],
+    "category": "opinions",
+    "grammarFocus": "Dativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-025",
+    "english": "He is excited about the new film.",
+    "german": "Er ist begeistert von dem neuen Film.",
+    "words": [
+      "w-037"
+    ],
+    "distractors": [
+      "w-036",
+      "w-069"
+    ],
+    "category": "opinions",
+    "grammarFocus": "Adjektive",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-026",
+    "english": "I completely agree with you.",
+    "german": "Ich stimme dir vollständig zu.",
+    "words": [
+      "w-038"
+    ],
+    "distractors": [
+      "w-039",
+      "w-069"
+    ],
+    "category": "opinions",
+    "grammarFocus": "Dativ + Trennbare Verben",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-027",
+    "english": "She rejected the offer.",
+    "german": "Sie hat das Angebot abgelehnt.",
+    "words": [
+      "w-039",
+      "w-042"
+    ],
+    "distractors": [
+      "w-038",
+      "w-043"
+    ],
+    "category": "opinions",
+    "grammarFocus": "Perfekt + Trennbare Verben",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-028",
+    "english": "Is there a discount for students?",
+    "german": "Gibt es einen Rabatt für Studenten?",
+    "words": [
+      "w-041"
+    ],
+    "distractors": [
+      "w-042",
+      "w-072"
+    ],
+    "category": "shopping",
+    "grammarFocus": "Akkusativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-029",
+    "english": "This offer is valid only until Friday.",
+    "german": "Dieses Angebot gilt nur bis Freitag.",
+    "words": [
+      "w-042"
+    ],
+    "distractors": [
+      "w-041",
+      "w-071"
+    ],
+    "category": "shopping",
+    "grammarFocus": "Präsens",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-030",
+    "english": "Can I exchange the shirt?",
+    "german": "Kann ich das Hemd umtauschen?",
+    "words": [
+      "w-043"
+    ],
+    "distractors": [
+      "w-044",
+      "w-041"
+    ],
+    "category": "shopping",
+    "grammarFocus": "Modalverben + Trennbare Verben",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-031",
+    "english": "Please keep the receipt.",
+    "german": "Bitte heben Sie die Quittung auf.",
+    "words": [
+      "w-044"
+    ],
+    "distractors": [
+      "w-042",
+      "w-046"
+    ],
+    "category": "shopping",
+    "grammarFocus": "Imperativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-032",
+    "english": "There was a long queue at the checkout.",
+    "german": "An der Kasse war eine lange Schlange.",
+    "words": [
+      "w-046",
+      "w-074"
+    ],
+    "distractors": [
+      "w-045",
+      "w-072"
+    ],
+    "category": "shopping",
+    "grammarFocus": "Dativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-033",
+    "english": "We have arranged to meet on Friday.",
+    "german": "Wir haben uns für Freitag verabredet.",
+    "words": [
+      "w-047"
+    ],
+    "distractors": [
+      "w-053",
+      "w-086"
+    ],
+    "category": "social",
+    "grammarFocus": "Reflexivverben + Perfekt",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-034",
+    "english": "I received an invitation to the party.",
+    "german": "Ich habe eine Einladung zur Party bekommen.",
+    "words": [
+      "w-049"
+    ],
+    "distractors": [
+      "w-086",
+      "w-087"
+    ],
+    "category": "social",
+    "grammarFocus": "Perfekt",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-035",
+    "english": "They often argue about small things.",
+    "german": "Sie streiten sich oft über Kleinigkeiten.",
+    "words": [
+      "w-050"
+    ],
+    "distractors": [
+      "w-052",
+      "w-089"
+    ],
+    "category": "social",
+    "grammarFocus": "Reflexivverben",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-036",
+    "english": "He apologized for his mistake.",
+    "german": "Er hat sich für seinen Fehler entschuldigt.",
+    "words": [
+      "w-052"
+    ],
+    "distractors": [
+      "w-038",
+      "w-053"
+    ],
+    "category": "social",
+    "grammarFocus": "Reflexivverben + Perfekt",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-037",
+    "english": "We are celebrating her birthday with a party.",
+    "german": "Wir feiern ihren Geburtstag mit einer Party.",
+    "words": [
+      "w-086",
+      "w-087"
+    ],
+    "distractors": [
+      "w-049",
+      "w-094"
+    ],
+    "category": "social",
+    "grammarFocus": "Akkusativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-038",
+    "english": "My family supports me a lot.",
+    "german": "Meine Familie unterstützt mich sehr.",
+    "words": [
+      "w-089"
+    ],
+    "distractors": [
+      "w-088",
+      "w-053"
+    ],
+    "category": "social",
+    "grammarFocus": "Akkusativ",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-039",
+    "english": "She is doing an internship at a large company.",
+    "german": "Sie macht ein Praktikum bei einer großen Firma.",
+    "words": [
+      "w-056"
+    ],
+    "distractors": [
+      "w-016",
+      "w-022"
+    ],
+    "category": "work",
+    "grammarFocus": "Dativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-040",
+    "english": "I will send you my curriculum vitae.",
+    "german": "Ich schicke Ihnen meinen Lebenslauf.",
+    "words": [
+      "w-057"
+    ],
+    "distractors": [
+      "w-018",
+      "w-016"
+    ],
+    "category": "work",
+    "grammarFocus": "Dativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-041",
+    "english": "She is negotiating about the salary.",
+    "german": "Sie verhandelt über das Gehalt.",
+    "words": [
+      "w-058",
+      "w-017"
+    ],
+    "distractors": [
+      "w-038",
+      "w-019"
+    ],
+    "category": "work",
+    "grammarFocus": "Akkusativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-042",
+    "english": "Don't forget your passport!",
+    "german": "Vergiss deinen Reisepass nicht!",
+    "words": [
+      "w-060"
+    ],
+    "distractors": [
+      "w-010",
+      "w-014"
+    ],
+    "category": "travel",
+    "grammarFocus": "Imperativ + Akkusativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-043",
+    "english": "I have already booked the hotel.",
+    "german": "Ich habe das Hotel schon gebucht.",
+    "words": [
+      "w-061"
+    ],
+    "distractors": [
+      "w-013",
+      "w-014"
+    ],
+    "category": "travel",
+    "grammarFocus": "Perfekt",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-044",
+    "english": "We visit the sights of the city.",
+    "german": "Wir besuchen die Sehenswürdigkeiten der Stadt.",
+    "words": [
+      "w-062"
+    ],
+    "distractors": [
+      "w-009",
+      "w-013"
+    ],
+    "category": "travel",
+    "grammarFocus": "Genitiv",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-045",
+    "english": "The flight has a delay of two hours.",
+    "german": "Der Flug hat eine Verspätung von zwei Stunden.",
+    "words": [
+      "w-059"
+    ],
+    "distractors": [
+      "w-015",
+      "w-009"
+    ],
+    "category": "travel",
+    "grammarFocus": "Genitiv",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-046",
+    "english": "I want to improve my German.",
+    "german": "Ich möchte mein Deutsch verbessern.",
+    "words": [
+      "w-067"
+    ],
+    "distractors": [
+      "w-069",
+      "w-096"
+    ],
+    "category": "opinions",
+    "grammarFocus": "Modalverben",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-047",
+    "english": "Can you convince me of that?",
+    "german": "Kannst du mich davon überzeugen?",
+    "words": [
+      "w-069"
+    ],
+    "distractors": [
+      "w-038",
+      "w-067"
+    ],
+    "category": "opinions",
+    "grammarFocus": "Modalverben + Akkusativ",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-048",
+    "english": "She is making great progress in learning German.",
+    "german": "Sie macht große Fortschritte beim Deutschlernen.",
+    "words": [
+      "w-095"
+    ],
+    "distractors": [
+      "w-097",
+      "w-067"
+    ],
+    "category": "opinions",
+    "grammarFocus": "Dativ",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-049",
+    "english": "This is a big challenge for us.",
+    "german": "Das ist eine große Herausforderung für uns.",
+    "words": [
+      "w-098"
+    ],
+    "distractors": [
+      "w-095",
+      "w-066"
+    ],
+    "category": "work",
+    "grammarFocus": "Akkusativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-050",
+    "english": "We solve the problem together.",
+    "german": "Wir lösen das Problem gemeinsam.",
+    "words": [
+      "w-055",
+      "w-090"
+    ],
+    "distractors": [
+      "w-069",
+      "w-096"
+    ],
+    "category": "work",
+    "grammarFocus": "Präsens",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-051",
+    "english": "I learn new German words every day.",
+    "german": "Ich lerne jeden Tag neue Wörter auf Deutsch.",
+    "words": [
+      "w-101"
+    ],
+    "distractors": [
+      "w-104",
+      "w-103",
+      "w-105"
+    ],
+    "category": "education",
+    "grammarFocus": "Präsens",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-052",
+    "english": "The children are playing in the garden.",
+    "german": "Die Kinder spielen im Garten.",
+    "words": [
+      "w-102"
+    ],
+    "distractors": [
+      "w-101",
+      "w-117",
+      "w-107"
+    ],
+    "category": "leisure",
+    "grammarFocus": "Präsens",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-053",
+    "english": "Can you speak more slowly, please?",
+    "german": "Kannst du langsamer sprechen, bitte?",
+    "words": [
+      "w-105"
+    ],
+    "distractors": [
+      "w-106",
+      "w-103",
+      "w-107"
+    ],
+    "category": "language",
+    "grammarFocus": "Modalverben",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-054",
+    "english": "Can you please bring me a glass of water?",
+    "german": "Kannst du mir bitte ein Glas Wasser bringen?",
+    "words": [
+      "w-109",
+      "w-155"
+    ],
+    "distractors": [
+      "w-108",
+      "w-111",
+      "w-110"
+    ],
+    "category": "daily-life",
+    "grammarFocus": "Modalverben",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-055",
+    "english": "I take the bus to work.",
+    "german": "Ich nehme den Bus zur Arbeit.",
+    "words": [
+      "w-110"
+    ],
+    "distractors": [
+      "w-108",
+      "w-114",
+      "w-112"
+    ],
+    "category": "travel",
+    "grammarFocus": "Akkusativ",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-056",
+    "english": "Can you help me with my homework?",
+    "german": "Kannst du mir bei der Hausaufgabe helfen?",
+    "words": [
+      "w-119"
+    ],
+    "distractors": [
+      "w-111",
+      "w-109",
+      "w-101"
+    ],
+    "category": "social",
+    "grammarFocus": "Modalverben",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-057",
+    "english": "I can't find my phone.",
+    "german": "Ich kann mein Handy nicht finden.",
+    "words": [
+      "w-120"
+    ],
+    "distractors": [
+      "w-113",
+      "w-107",
+      "w-119"
+    ],
+    "category": "daily-life",
+    "grammarFocus": "Modalverben + Negation",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-058",
+    "english": "Please open the window, it is very warm.",
+    "german": "Bitte öffne das Fenster, es ist sehr warm.",
+    "words": [
+      "w-125"
+    ],
+    "distractors": [
+      "w-126",
+      "w-122",
+      "w-124"
+    ],
+    "category": "home",
+    "grammarFocus": "Imperativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-059",
+    "english": "Don't forget to lock the door.",
+    "german": "Vergiss nicht, die Tür abzuschließen.",
+    "words": [
+      "w-126"
+    ],
+    "distractors": [
+      "w-125",
+      "w-121",
+      "w-123"
+    ],
+    "category": "home",
+    "grammarFocus": "Infinitivkonstruktion",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-060",
+    "english": "Please wash your hands before eating.",
+    "german": "Bitte wasch deine Hände vor dem Essen.",
+    "words": [
+      "w-131"
+    ],
+    "distractors": [
+      "w-130",
+      "w-132",
+      "w-134"
+    ],
+    "category": "body",
+    "grammarFocus": "Imperativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-061",
+    "english": "She is afraid of spiders.",
+    "german": "Sie hat Angst vor Spinnen.",
+    "words": [
+      "w-136"
+    ],
+    "distractors": [
+      "w-135",
+      "w-168",
+      "w-170"
+    ],
+    "category": "emotions",
+    "grammarFocus": "Nomen + Präposition",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-062",
+    "english": "We're spending the weekend with the whole family.",
+    "german": "Wir verbringen das Wochenende mit der ganzen Familie.",
+    "words": [
+      "w-138"
+    ],
+    "distractors": [
+      "w-137",
+      "w-111",
+      "w-119"
+    ],
+    "category": "social",
+    "grammarFocus": "Dativ mit 'mit'",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-063",
+    "english": "German is a difficult but beautiful language.",
+    "german": "Deutsch ist eine schwierige, aber schöne Sprache.",
+    "words": [
+      "w-141"
+    ],
+    "distractors": [
+      "w-142",
+      "w-143",
+      "w-104"
+    ],
+    "category": "language",
+    "grammarFocus": "Adjektivdeklination",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-064",
+    "english": "I don't have enough money for this shirt.",
+    "german": "Ich habe nicht genug Geld für dieses Hemd.",
+    "words": [
+      "w-145"
+    ],
+    "distractors": [
+      "w-112",
+      "w-146",
+      "w-149"
+    ],
+    "category": "shopping",
+    "grammarFocus": "Negation + Akkusativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-065",
+    "english": "Unfortunately I don't have time for a meeting tomorrow.",
+    "german": "Ich habe leider keine Zeit für ein Treffen morgen.",
+    "words": [
+      "w-146"
+    ],
+    "distractors": [
+      "w-148",
+      "w-147",
+      "w-149"
+    ],
+    "category": "work",
+    "grammarFocus": "Negation mit 'kein-'",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-066",
+    "english": "Next week we have an important appointment.",
+    "german": "Nächste Woche haben wir einen wichtigen Termin.",
+    "words": [
+      "w-148"
+    ],
+    "distractors": [
+      "w-149",
+      "w-147",
+      "w-152"
+    ],
+    "category": "work",
+    "grammarFocus": "Adjektivdeklination + Akkusativ",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-067",
+    "english": "The sun is shining very brightly today.",
+    "german": "Die Sonne scheint heute sehr hell.",
+    "words": [
+      "w-153"
+    ],
+    "distractors": [
+      "w-154",
+      "w-156",
+      "w-158"
+    ],
+    "category": "nature",
+    "grammarFocus": "Präsens",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-068",
+    "english": "We take a walk through the forest.",
+    "german": "Wir machen einen Spaziergang durch den Wald.",
+    "words": [
+      "w-154"
+    ],
+    "distractors": [
+      "w-156",
+      "w-158",
+      "w-155"
+    ],
+    "category": "nature",
+    "grammarFocus": "Akkusativ nach 'durch'",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-069",
+    "english": "In the zoo you can see many different animals.",
+    "german": "Im Zoo kann man viele verschiedene Tiere sehen.",
+    "words": [
+      "w-159"
+    ],
+    "distractors": [
+      "w-160",
+      "w-161",
+      "w-107"
+    ],
+    "category": "nature",
+    "grammarFocus": "man + Modalverb",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-070",
+    "english": "He would like to travel the whole world one day.",
+    "german": "Er möchte eines Tages die ganze Welt bereisen.",
+    "words": [
+      "w-162"
+    ],
+    "distractors": [
+      "w-154",
+      "w-156",
+      "w-153"
+    ],
+    "category": "general",
+    "grammarFocus": "Modalverb 'möchten'",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-071",
+    "english": "Are you sure you know the way?",
+    "german": "Bist du sicher, dass du den Weg kennst?",
+    "words": [
+      "w-170"
+    ],
+    "distractors": [
+      "w-168",
+      "w-163",
+      "w-169"
+    ],
+    "category": "travel",
+    "grammarFocus": "Nebensatz mit 'dass'",
+    "difficulty": 3,
+    "source": "seed"
+  },
+  {
+    "id": "s-072",
+    "english": "Please be quiet, the baby is sleeping.",
+    "german": "Bitte sei ruhig, das Baby schläft.",
+    "words": [
+      "w-169",
+      "w-117"
+    ],
+    "distractors": [
+      "w-168",
+      "w-163",
+      "w-170"
+    ],
+    "category": "home",
+    "grammarFocus": "Imperativ",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-073",
+    "english": "This is a great opportunity for you.",
+    "german": "Das ist eine große Chance für dich.",
+    "words": [
+      "w-163"
+    ],
+    "distractors": [
+      "w-164",
+      "w-166",
+      "w-165"
+    ],
+    "category": "general",
+    "grammarFocus": "Adjektivdeklination",
+    "difficulty": 2,
+    "source": "seed"
+  },
+  {
+    "id": "s-074",
+    "english": "In the morning I always drink a cup of coffee.",
+    "german": "Am Morgen trinke ich immer eine Tasse Kaffee.",
+    "words": [
+      "w-151"
+    ],
+    "distractors": [
+      "w-152",
+      "w-150",
+      "w-147"
+    ],
+    "category": "daily-life",
+    "grammarFocus": "Temporaladverbien",
+    "difficulty": 1,
+    "source": "seed"
+  },
+  {
+    "id": "s-075",
+    "english": "He brings her fresh flowers every Friday.",
+    "german": "Er bringt ihr jeden Freitag frische Blumen.",
+    "words": [
+      "w-109",
+      "w-157"
+    ],
+    "distractors": [
+      "w-111",
+      "w-158",
+      "w-154"
+    ],
+    "category": "social",
+    "grammarFocus": "Dativ-Pronomen",
+    "difficulty": 3,
+    "source": "seed"
+  }
+]

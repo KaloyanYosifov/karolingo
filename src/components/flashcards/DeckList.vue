@@ -1,0 +1,175 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useFlashcardStore } from '@/stores/flashcard'
+
+const emit = defineEmits<{
+  open: [deckId: string]
+  create: []
+  delete: [deckId: string]
+}>()
+
+const store = useFlashcardStore()
+const decks = computed(() => Array.from(store.decks.values()))
+const dueCounts = computed(() => store.getDueCounts())
+</script>
+
+<template>
+  <div class="deck-list">
+    <div class="deck-list-header">
+      <h2>Your Decks</h2>
+      <button class="btn-create" @click="emit('create')">+ New Deck</button>
+    </div>
+
+    <div v-if="decks.length === 0" class="empty-state">
+      <p>No flashcard decks yet. Create one to get started!</p>
+    </div>
+
+    <div v-else class="decks">
+      <div
+        v-for="deck in decks"
+        :key="deck.id"
+        class="deck-card"
+        @click="emit('open', deck.id)"
+      >
+        <div class="deck-info">
+          <span class="deck-name">{{ deck.name }}</span>
+          <span v-if="deck.description" class="deck-description">{{ deck.description }}</span>
+        </div>
+        <div class="deck-meta">
+          <span
+            v-if="(dueCounts.get(deck.id) ?? 0) > 0"
+            class="due-badge"
+            data-testid="due-badge"
+          >{{ dueCounts.get(deck.id) }} due</span>
+          <button
+            class="btn-delete"
+            @click.stop="emit('delete', deck.id)"
+          >✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.deck-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.deck-list-header h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.btn-create {
+  padding: 0.5rem 1rem;
+  background: #4361ee;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.decks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.deck-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.deck-card:hover {
+  border-color: #4361ee;
+  box-shadow: 0 2px 8px rgba(67, 97, 238, 0.1);
+}
+
+.deck-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.deck-name {
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.deck-description {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.deck-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.due-badge {
+  background: #4361ee;
+  color: #fff;
+  border-radius: 20px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.btn-delete {
+  background: none;
+  border: none;
+  color: #bbb;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.25rem;
+  transition: color 0.15s;
+}
+
+.btn-delete:hover {
+  color: #ef4444;
+}
+
+.empty-state {
+  text-align: center;
+  color: #888;
+  padding: 2rem;
+}
+
+@media (max-width: 480px) {
+  .deck-card {
+    padding: var(--card-padding);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .deck-meta {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .btn-delete {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+</style>

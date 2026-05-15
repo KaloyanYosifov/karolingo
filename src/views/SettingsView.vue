@@ -1,0 +1,353 @@
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+import { useSettingsStore } from '@/stores/settings'
+import { useChatStore } from '@/stores/chat'
+import AgentEditor from '@/components/chat/AgentEditor.vue'
+
+const settingsStore = useSettingsStore()
+const chatStore = useChatStore()
+
+const showAgentEditor = ref(false)
+const editingAgentId = ref<string | undefined>(undefined)
+
+const agents = computed(() => Array.from(chatStore.agents.values()))
+
+const CATEGORIES = ['daily-life', 'shopping', 'work', 'travel', 'culture', 'food', 'health', 'education']
+
+function toggleCategory(cat: string) {
+  const cats = [...settingsStore.preferredCategories]
+  const idx = cats.indexOf(cat)
+  if (idx >= 0) cats.splice(idx, 1)
+  else cats.push(cat)
+  settingsStore.updateSettings({ preferredCategories: cats })
+}
+
+function openCreateAgent() {
+  editingAgentId.value = undefined
+  showAgentEditor.value = true
+}
+
+function openEditAgent(id: string) {
+  editingAgentId.value = id
+  showAgentEditor.value = true
+}
+
+function deleteAgent(id: string) {
+  chatStore.deleteAgent(id)
+}
+
+function onAgentSaved() {
+  showAgentEditor.value = false
+}
+
+function clearAllData() {
+  if (confirm('Are you sure? This will erase all your progress, flashcards, and settings.')) {
+    localStorage.clear()
+    window.location.reload()
+  }
+}
+</script>
+
+<template>
+  <div class="settings-view">
+    <h1>Settings</h1>
+
+    <section class="settings-section">
+      <h2>Exercise Settings</h2>
+      <div class="setting-row">
+        <label>
+          Session Size: <strong>{{ settingsStore.exerciseSessionSize }}</strong>
+        </label>
+        <input
+          type="range"
+          min="5"
+          max="30"
+          :value="settingsStore.exerciseSessionSize"
+          @input="settingsStore.updateSettings({ exerciseSessionSize: +($event.target as HTMLInputElement).value })"
+        />
+      </div>
+      <div class="setting-row">
+        <label>
+          Review Ratio: <strong>{{ Math.round(settingsStore.reviewRatio * 100) }}%</strong>
+        </label>
+        <input
+          type="range"
+          min="0"
+          max="0.5"
+          step="0.05"
+          :value="settingsStore.reviewRatio"
+          @input="settingsStore.updateSettings({ reviewRatio: +($event.target as HTMLInputElement).value })"
+        />
+      </div>
+      <div class="setting-row categories">
+        <label>Preferred Categories:</label>
+        <div class="category-chips">
+          <button
+            v-for="cat in CATEGORIES"
+            :key="cat"
+            class="cat-chip"
+            :class="{ active: settingsStore.preferredCategories.includes(cat) }"
+            @click="toggleCategory(cat)"
+          >{{ cat }}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section">
+      <div class="section-header">
+        <h2>AI Agents</h2>
+        <button
+          class="btn-create"
+          data-testid="create-agent-btn"
+          @click="openCreateAgent"
+        >+ New Agent</button>
+      </div>
+
+      <div v-if="showAgentEditor" class="agent-editor-wrap">
+        <AgentEditor
+          :agent-id="editingAgentId"
+          @close="showAgentEditor = false"
+          @saved="onAgentSaved"
+        />
+      </div>
+
+      <div class="agent-list">
+        <div v-for="agent in agents" :key="agent.id" class="agent-row">
+          <span class="agent-avatar">{{ agent.avatar ?? '🤖' }}</span>
+          <div class="agent-info">
+            <span class="agent-name">{{ agent.name }}</span>
+            <span v-if="agent.isDefault" class="default-tag">Default</span>
+          </div>
+          <div class="agent-actions">
+            <button class="btn-edit" @click="openEditAgent(agent.id)">Edit</button>
+            <button
+              v-if="!agent.isDefault"
+              class="btn-delete-agent"
+              data-testid="delete-agent-btn"
+              @click="deleteAgent(agent.id)"
+            >✕</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="settings-section danger-zone">
+      <h2>Data Management</h2>
+      <button class="btn-danger" @click="clearAllData">Clear All Data</button>
+      <p class="danger-note">This will permanently erase all progress, flashcards, and settings.</p>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.settings-view {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.settings-view h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.settings-section {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 16px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.settings-section h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-header h2 {
+  margin: 0;
+}
+
+.setting-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.setting-row label {
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.setting-row input[type="range"] {
+  width: 100%;
+  max-width: 300px;
+}
+
+.category-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cat-chip {
+  padding: 0.3rem 0.75rem;
+  border: 1.5px solid #d0d7de;
+  border-radius: 20px;
+  background: #fff;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.cat-chip.active {
+  background: #4361ee;
+  border-color: #4361ee;
+  color: #fff;
+}
+
+.btn-create {
+  padding: 0.45rem 0.9rem;
+  background: #4361ee;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.agent-editor-wrap {
+  border: 1px solid #e0e0e0;
+  border-radius: 12px;
+  padding: 1.25rem;
+  background: #f8f9fa;
+}
+
+.agent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.agent-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  background: #f8f9fa;
+  border-radius: 10px;
+}
+
+.agent-avatar {
+  font-size: 1.25rem;
+}
+
+.agent-info {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.agent-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.default-tag {
+  font-size: 0.7rem;
+  background: #e0e7ff;
+  color: #4361ee;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.agent-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.btn-edit {
+  padding: 0.3rem 0.7rem;
+  border: 1.5px solid #d0d7de;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-delete-agent {
+  padding: 0.3rem 0.6rem;
+  border: 1.5px solid #f87171;
+  border-radius: 6px;
+  background: #fff;
+  color: #ef4444;
+  font-size: 0.8rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.danger-zone {
+  border-color: #fecaca;
+}
+
+.btn-danger {
+  padding: 0.6rem 1.25rem;
+  background: #ef4444;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  align-self: flex-start;
+}
+
+.danger-note {
+  font-size: 0.85rem;
+  color: #888;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .settings-section {
+    padding: var(--card-padding);
+  }
+
+  .setting-row input[type="range"] {
+    max-width: 100%;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .agent-row {
+    flex-wrap: wrap;
+  }
+}
+</style>
