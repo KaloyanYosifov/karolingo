@@ -40,6 +40,11 @@ const router = createRouter({
       component: () => import('../views/FlashcardsView.vue'),
     },
     {
+      path: '/flashcards/frenzy',
+      name: 'flashcard-frenzy',
+      component: () => import('../views/FlashcardFrenzyView.vue'),
+    },
+    {
       path: '/flashcards/:deckId',
       name: 'flashcard-review',
       component: () => import('../views/FlashcardReviewView.vue'),

@@ -184,7 +184,9 @@ const navItems = [
   flex: 1;
   padding: var(--page-padding);
   padding-top: calc(var(--page-padding) + env(safe-area-inset-top));
+  padding-right: var(--page-padding);
   padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  padding-left: var(--page-padding);
   display: flex;
   flex-direction: column;
   overflow: hidden;

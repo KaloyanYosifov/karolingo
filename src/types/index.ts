@@ -161,3 +161,44 @@ export interface MessageWithCorrections extends Message {
   corrections?: CorrectionPayload
   correctionsStatus?: 'pending' | 'resolved' | 'failed'
 }
+
+export interface FrenzySession {
+  id: string
+  deckIds: string[]
+  cardOrder: string[]
+  currentIndex: number
+  results: FrenzyCardResult[]
+  score: number
+  streak: number
+  bestStreak: number
+  comboMultiplier: number
+  settings: FrenzySettings
+  status: 'active' | 'completed' | 'abandoned'
+  startedAt: string
+  completedAt: string | null
+}
+
+export interface FrenzyCardResult {
+  cardId: string
+  userAnswer: string
+  correctAnswer: string
+  isCorrect: boolean
+  responseTimeMs: number
+  timedOut: boolean
+  pointsEarned: number
+  quality: number
+}
+
+export interface FrenzySettings {
+  timerDuration: number
+  answerMode: 'auto' | 'recognition' | 'recall'
+  direction: 'front-to-back' | 'back-to-front'
+  sessionSize: number
+  selectedDeckIds: string[]
+}
+
+export interface CardSelectionOptions {
+  deckIds: string[]
+  cards: Map<string, Flashcard>
+  maxCards: number
+}

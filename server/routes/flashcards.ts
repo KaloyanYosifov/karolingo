@@ -95,6 +95,9 @@ export async function handleFlashcards(req: Request): Promise<Response> {
           $back: body.back ?? null,
         })
         const updated = db.prepare('SELECT * FROM flashcards WHERE id = ?').get(id)
+        if (!updated) {
+          return new Response(JSON.stringify({ error: 'Card not found' }), { status: 404, headers: JSON_HEADERS })
+        }
         return new Response(JSON.stringify(rowToCard(updated as any)), { headers: JSON_HEADERS })
       }
 

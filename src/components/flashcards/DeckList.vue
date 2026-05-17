@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useRouter } from 'vue-router'
 import { useFlashcardStore } from '@/stores/flashcard'
 
 const emit = defineEmits<{
@@ -8,9 +9,14 @@ const emit = defineEmits<{
   delete: [deckId: string]
 }>()
 
+const router = useRouter()
 const store = useFlashcardStore()
 const decks = computed(() => Array.from(store.decks.values()))
 const dueCounts = computed(() => store.getDueCounts())
+
+function startFrenzy(deckId: string) {
+  router.push({ name: 'flashcard-frenzy', query: { deckIds: deckId } })
+}
 </script>
 
 <template>
@@ -41,6 +47,11 @@ const dueCounts = computed(() => store.getDueCounts())
             class="due-badge"
             data-testid="due-badge"
           >{{ dueCounts.get(deck.id) }} due</span>
+          <button
+            class="btn-frenzy"
+            :disabled="(dueCounts.get(deck.id) ?? 0) === 0"
+            @click.stop="startFrenzy(deck.id)"
+          >Frenzy</button>
           <button
             class="btn-delete"
             @click.stop="emit('delete', deck.id)"
@@ -130,6 +141,29 @@ const dueCounts = computed(() => store.getDueCounts())
   padding: 0.2rem 0.6rem;
   font-size: 0.75rem;
   font-weight: 600;
+}
+
+.btn-frenzy {
+  padding: 0.3rem 0.7rem;
+  background: #f59e0b;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s;
+  min-height: 32px;
+}
+
+.btn-frenzy:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.btn-frenzy:hover:not(:disabled) {
+  opacity: 0.85;
 }
 
 .btn-delete {

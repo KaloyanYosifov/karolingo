@@ -50,8 +50,15 @@ function deleteDeck(deckId: string) {
   <div class="flashcards-view">
     <div class="view-header">
       <h1>Flashcards</h1>
-      <div v-if="totalDue > 0" class="due-summary">
-        <span class="due-count">{{ totalDue }}</span> cards due for review
+      <div class="header-actions">
+        <div v-if="totalDue > 0" class="due-summary">
+          <span class="due-count">{{ totalDue }}</span> cards due for review
+        </div>
+        <button
+          class="btn-frenzy-all"
+          :disabled="totalDue === 0"
+          @click="router.push({ name: 'flashcard-frenzy' })"
+        >Frenzy All</button>
       </div>
     </div>
 
@@ -103,9 +110,33 @@ function deleteDeck(deckId: string) {
   color: #666;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
 .due-count {
   font-weight: 700;
   color: #4361ee;
+}
+
+.btn-frenzy-all {
+  padding: 0.5rem 1rem;
+  background: #f59e0b;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.btn-frenzy-all:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
 }
 
 .editor-panel {
