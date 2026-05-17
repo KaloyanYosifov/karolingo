@@ -49,6 +49,7 @@ onMounted(() => {
     chatStore.switchAgent(agentId)
     showAgentSelector.value = false
   }
+  scrollToBottom()
 })
 
 watch(
