@@ -32,12 +32,18 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
           <div v-if="dictLoading && !meanings.length" class="lookup-loading">
             Looking up dict.cc…
           </div>
-          <ul v-else-if="meanings.length" class="meanings">
-            <li v-for="(m, i) in meanings" :key="i" class="meaning">
-              <span class="m-en">{{ m.english }}</span>
-              <span class="m-de">{{ m.german }}</span>
-            </li>
-          </ul>
+          <template v-else-if="meanings.length">
+            <div class="meanings-head">
+              <span>German</span>
+              <span>English</span>
+            </div>
+            <ul class="meanings">
+              <li v-for="(m, i) in meanings" :key="i" class="meaning">
+                <span class="m-de">{{ m.german }}</span>
+                <span class="m-en">{{ m.english }}</span>
+              </li>
+            </ul>
+          </template>
           <div v-else class="lookup-empty">No dict.cc entry found.</div>
 
           <a v-if="sourceUrl" class="dict-link" :href="sourceUrl" target="_blank" rel="noopener">
@@ -158,13 +164,27 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
   margin-bottom: 0.3rem;
 }
 
+.meanings-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #6b7280;
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 .meanings {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.35rem;
   max-height: 32vh;
   overflow-y: auto;
 }
@@ -176,16 +196,18 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
   gap: 0.75rem;
 }
 
-.m-en {
+.m-de {
   color: #f0f0f0;
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
+  flex: 1;
 }
 
-.m-de {
-  color: #9ca3af;
-  font-size: 0.8rem;
-  flex-shrink: 0;
+.m-en {
+  color: #c7c9d6;
+  font-size: 0.9rem;
+  flex: 1;
+  text-align: right;
 }
 
 .lookup-empty {

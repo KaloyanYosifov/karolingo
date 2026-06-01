@@ -169,29 +169,24 @@ function parseCorrectionPayload(raw: string): CorrectionPayload | null {
   }
 }
 
-const DICTIONARY_SYSTEM_PROMPT = `You are a German tutor helping an English-speaking learner (around level B1).
-You will be given a German word (or short item) and the sentence it appeared in. A dictionary already lists the translations alongside your answer, so DO NOT list translations or repeat a glossary.
+// Shared output skeleton so every lookup — dictionary or Ask AI — comes back with
+// the exact same labelled sections in the same order.
+const LOOKUP_OUTPUT_FORMAT = `Respond in ENGLISH using EXACTLY this structure — these labels, in this order, each on its own line. Do not add, rename, reorder, or drop any label. Plain text only: no markdown, no bold, no preamble, nothing before "Meaning:" or after the last example.
 
-Instead, write a SHORT note for the back of a flashcard:
-- 1-2 plain English sentences on what the word means and its nuance/usage in this context (mention part of speech, and for nouns the article der/die/das, if helpful).
-- Then ONE example: a short German sentence, then its English translation.
+Meaning: <one or two sentences explaining the sense in this context>
+Grammar: <part of speech; for a noun give the article der/die/das and the plural; for a verb note if it is separable or irregular>
+Prepositions: <the preposition(s) it typically takes and their case, e.g. "warten auf + Akkusativ"; write "—" if it normally takes none>
+Examples:
+1. <short German sentence> — <its English translation>
+2. <short German sentence> — <its English translation>`
 
-Rules:
-- Under ~50 words total.
-- Plain text only. No markdown headings, no preamble — answer directly. Put the example on its own line.`
+const DICTIONARY_SYSTEM_PROMPT = `You are a German tutor helping an English-speaking learner (around level B1). You will be given a German word (or short item) and the sentence it appeared in. A separate dictionary already lists the translations next to your answer, so in "Meaning" describe the sense and nuance — do NOT just list translations. Keep each section tight.
 
-const ASK_AI_SYSTEM_PROMPT = `You are a friendly, encouraging German tutor helping an English-speaking learner (around level B1).
-The learner selected a German word or phrase from the conversation and wants to understand it. You will receive the selection and the sentence it appeared in.
+${LOOKUP_OUTPUT_FORMAT}`
 
-Explain in ENGLISH:
-- what the selection means in this specific context
-- if it is an idiom or fixed expression, a brief literal note so it is memorable
-- how it is typically used, with one short additional example (German + its English translation)
+const ASK_AI_SYSTEM_PROMPT = `You are a friendly German tutor helping an English-speaking learner (around level B1). The learner selected a German word or phrase from the conversation and wants to understand it. You will be given the selection and the sentence it appeared in. Use that context to choose the right sense. If the selection is an idiom or fixed expression, add a brief literal note inside "Meaning" so it is memorable.
 
-Rules:
-- Use the context to choose the right meaning.
-- Be warm and clear but concise — under ~120 words.
-- Plain text only. No markdown headings and no preamble — start straight with the explanation.`
+${LOOKUP_OUTPUT_FORMAT}`
 
 function lookupMessages(
   system: string,
@@ -221,6 +216,49 @@ export function explainSelection(text: string, context?: string): AsyncIterable<
     temperature: 0.4,
     maxTokens: 500,
   })
+}
+
+/** Collect a short non-streamed answer, with the empty-think prefill so no reasoning leaks. */
+async function completeShort(
+  system: string,
+  user: string,
+  maxTokens: number,
+): Promise<string> {
+  const chunks: string[] = []
+  for await (const chunk of chatCompletion(
+    [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+      { role: 'assistant', content: '<think>\n</think>\n' },
+    ],
+    { stream: true, temperature: 0.2, maxTokens },
+  )) {
+    chunks.push(chunk)
+  }
+  return chunks.join('').trim()
+}
+
+/** Fallback for the deck card back when dict.cc has no entry: 1-3 English translations. */
+export async function translateWord(word: string, context?: string): Promise<string> {
+  const ctx = context && context.trim() ? `\nIt appears in: "${context.trim()}"` : ''
+  const out = await completeShort(
+    'You translate German to English. Given a German word or phrase, respond with ONLY its 1 to 3 most common English translations as a short comma-separated list. No sentences, no notes, no quotes, no punctuation other than the commas.',
+    `German: "${word}"${ctx}`,
+    60,
+  )
+  // Keep just the first line and drop any trailing period.
+  return out.split('\n')[0]?.replace(/\.$/, '').trim() ?? ''
+}
+
+/** A single short, natural example for an Ask-AI deck card: "German sentence — English". */
+export async function exampleSentence(text: string, context?: string): Promise<string> {
+  const ctx = context && context.trim() ? `\nIt appears in: "${context.trim()}"` : ''
+  const out = await completeShort(
+    'You are a German tutor. Given a German word or phrase, return ONE short, natural example: a German sentence that uses it, then " — ", then its English translation. Respond with ONLY that single line — no numbering, no labels, no extra text.',
+    `Selection: "${text}"${ctx}`,
+    120,
+  )
+  return out.split('\n')[0]?.trim() ?? ''
 }
 
 export async function analyzeCorrections(

@@ -55,22 +55,15 @@ function extractNumberArray(html: string, name: string): number[] {
   })
 }
 
-function parseDictHtml(html: string, word: string): DictMeaning[] {
-  const c1 = extractStringArray(html, 'c1Arr') // one language
-  const c2 = extractStringArray(html, 'c2Arr') // the other language
+function parseDictHtml(html: string): DictMeaning[] {
+  // dict.cc consistently puts the English gloss in c1Arr and the German term in
+  // c2Arr for German-input queries (true even for cognates like "Bank"/"Baby",
+  // where the English word equals the query). So orient by column, not by
+  // matching the query — matching flips wrongly on loanwords.
+  const englishArr = extractStringArray(html, 'c1Arr')
+  const germanArr = extractStringArray(html, 'c2Arr')
   const ids = extractNumberArray(html, 'idArr')
-  if (!c1.length || !c2.length) return []
-
-  // The user selects a German word, so the side that most often equals the
-  // search term is the German column; the other column is the English gloss.
-  const q = word.toLowerCase()
-  let germanIsC2 = true
-  const c1Matches = c1.filter((s) => s.toLowerCase() === q).length
-  const c2Matches = c2.filter((s) => s.toLowerCase() === q).length
-  if (c1Matches > c2Matches) germanIsC2 = false
-
-  const germanArr = germanIsC2 ? c2 : c1
-  const englishArr = germanIsC2 ? c1 : c2
+  if (!englishArr.length || !germanArr.length) return []
 
   const meanings: DictMeaning[] = []
   const seen = new Set<string>()
@@ -79,7 +72,9 @@ function parseDictHtml(html: string, word: string): DictMeaning[] {
     const german = germanArr[i]?.trim() ?? ''
     const english = englishArr[i]?.trim() ?? ''
     if (!german || !english) continue
-    const key = english.toLowerCase()
+    // Dedupe on the whole pair so variety on either side is preserved
+    // (e.g. lecker→delicious/yummy, or Baby→klein/unreif).
+    const key = `${german.toLowerCase()}|||${english.toLowerCase()}`
     if (seen.has(key)) continue
     seen.add(key)
     meanings.push({ german, english, audioId: ids[i] || null })
@@ -117,7 +112,7 @@ export async function handleDict(req: Request): Promise<Response> {
     }
 
     const html = await response.text()
-    const meanings = parseDictHtml(html, word)
+    const meanings = parseDictHtml(html)
     const data: DictResult = { word, sourceUrl, meanings }
 
     cache.set(cacheKey, { data, expires: Date.now() + DICT_CACHE_TTL_MS })

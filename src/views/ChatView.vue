@@ -11,7 +11,7 @@ import ChatInput from '@/components/chat/ChatInput.vue'
 import SelectionMenu from '@/components/chat/SelectionMenu.vue'
 import WordLookupModal from '@/components/chat/WordLookupModal.vue'
 import CorrectionSummary from '@/components/corrections/CorrectionSummary.vue'
-import { lookupWord, explainSelection } from '@/services/llm'
+import { lookupWord, explainSelection, translateWord, exampleSentence } from '@/services/llm'
 import { fetchDictionary, type DictMeaning } from '@/services/dictionary'
 
 const route = useRoute()
@@ -107,6 +107,7 @@ const lookup = ref({
   open: false,
   mode: 'dictionary' as 'dictionary' | 'ai',
   term: '',
+  context: '',
   content: '',
   loading: false,
   added: false,
@@ -142,6 +143,7 @@ async function runLookup(mode: 'dictionary' | 'ai') {
     open: true,
     mode,
     term,
+    context,
     content: '',
     loading: true,
     added: false,
@@ -185,20 +187,38 @@ async function runLookup(mode: 'dictionary' | 'ai') {
   }
 }
 
-function addLookupToDeck() {
-  const deck = flashcardStore.getOrCreateAutoDeck('Vocabulary')
-  const parts: string[] = []
-  if (lookup.value.meanings.length) {
-    parts.push(lookup.value.meanings.map((m) => m.english).join(', '))
+// Pull the first example line ("German — English") out of a structured AI note.
+function firstExample(content: string): string {
+  const m = content.match(/(?:^|\n)\s*1[.)]\s*(.+)/)
+  return m?.[1]?.trim() ?? ''
+}
+
+let savingCard = false
+
+async function addLookupToDeck() {
+  if (savingCard || lookup.value.added) return
+  savingCard = true
+  const { mode, term, context, meanings, content } = lookup.value
+  try {
+    let back: string
+    if (mode === 'dictionary') {
+      // First two dict.cc translations; only ask the AI if dict.cc had nothing.
+      const englishes = [...new Set(meanings.map((m) => m.english))].slice(0, 2)
+      back = englishes.length ? englishes.join(', ') : (await translateWord(term, context)) || term
+    } else {
+      // Ask AI card: a single short example, reusing the note's first example if present.
+      back = firstExample(content) || (await exampleSentence(term, context)) || term
+    }
+    flashcardStore.addCard({
+      front: term,
+      back,
+      deckId: flashcardStore.getOrCreateAutoDeck('Vocabulary').id,
+      sourceType: 'manual',
+    })
+    if (lookup.value.term === term) lookup.value.added = true
+  } finally {
+    savingCard = false
   }
-  if (lookup.value.content.trim()) parts.push(lookup.value.content.trim())
-  flashcardStore.addCard({
-    front: lookup.value.term,
-    back: parts.join('\n\n'),
-    deckId: deck.id,
-    sourceType: 'manual',
-  })
-  lookup.value.added = true
 }
 
 function closeLookup() {
