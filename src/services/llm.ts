@@ -169,6 +169,60 @@ function parseCorrectionPayload(raw: string): CorrectionPayload | null {
   }
 }
 
+const DICTIONARY_SYSTEM_PROMPT = `You are a German tutor helping an English-speaking learner (around level B1).
+You will be given a German word (or short item) and the sentence it appeared in. A dictionary already lists the translations alongside your answer, so DO NOT list translations or repeat a glossary.
+
+Instead, write a SHORT note for the back of a flashcard:
+- 1-2 plain English sentences on what the word means and its nuance/usage in this context (mention part of speech, and for nouns the article der/die/das, if helpful).
+- Then ONE example: a short German sentence, then its English translation.
+
+Rules:
+- Under ~50 words total.
+- Plain text only. No markdown headings, no preamble — answer directly. Put the example on its own line.`
+
+const ASK_AI_SYSTEM_PROMPT = `You are a friendly, encouraging German tutor helping an English-speaking learner (around level B1).
+The learner selected a German word or phrase from the conversation and wants to understand it. You will receive the selection and the sentence it appeared in.
+
+Explain in ENGLISH:
+- what the selection means in this specific context
+- if it is an idiom or fixed expression, a brief literal note so it is memorable
+- how it is typically used, with one short additional example (German + its English translation)
+
+Rules:
+- Use the context to choose the right meaning.
+- Be warm and clear but concise — under ~120 words.
+- Plain text only. No markdown headings and no preamble — start straight with the explanation.`
+
+function lookupMessages(
+  system: string,
+  term: string,
+  context?: string,
+): Pick<Message, 'role' | 'content'>[] {
+  const ctxLine = context && context.trim() ? `\nContext sentence: "${context.trim()}"` : ''
+  return [
+    { role: 'system', content: system },
+    { role: 'user', content: `Selection: "${term}"${ctxLine}` },
+    // Empty think block so Qwen3-style models skip their monologue and stream the answer directly.
+    { role: 'assistant', content: '<think>\n</think>\n' },
+  ]
+}
+
+/** Stream a short, flashcard-sized German→English dictionary entry for a single word. */
+export function lookupWord(word: string, context?: string): AsyncIterable<string> {
+  return chatCompletion(lookupMessages(DICTIONARY_SYSTEM_PROMPT, word, context), {
+    temperature: 0.2,
+    maxTokens: 300,
+  })
+}
+
+/** Stream a richer, in-context tutor explanation of a selected word or phrase. */
+export function explainSelection(text: string, context?: string): AsyncIterable<string> {
+  return chatCompletion(lookupMessages(ASK_AI_SYSTEM_PROMPT, text, context), {
+    temperature: 0.4,
+    maxTokens: 500,
+  })
+}
+
 export async function analyzeCorrections(
   userText: string,
   context?: string,

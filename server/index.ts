@@ -2,6 +2,7 @@ import { SERVER_PORT, MAX_JSON_BODY_BYTES, ALLOWED_ORIGINS } from './config'
 import { handleChat } from './routes/chat'
 import { handleExtract } from './routes/extract'
 import { handleExtractText } from './routes/extractText'
+import { handleDict } from './routes/dict'
 import { handleWords } from './routes/words'
 import { handleSentences } from './routes/sentences'
 import { handlePhrases } from './routes/phrases'
@@ -65,6 +66,8 @@ Bun.serve({
       response = await handleExtract(req)
     } else if (path === '/api/extract-text' && req.method === 'POST') {
       response = await handleExtractText(req)
+    } else if (path.startsWith('/api/dict') && req.method === 'GET') {
+      response = await handleDict(req)
     } else if (path.startsWith('/api/words')) {
       response = await handleWords(req)
     } else if (path.startsWith('/api/sentences')) {

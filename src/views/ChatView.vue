@@ -3,17 +3,22 @@ import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useChatStore } from '@/stores/chat'
 import { useSettingsStore } from '@/stores/settings'
+import { useFlashcardStore } from '@/stores/flashcard'
 import AgentSelector from '@/components/chat/AgentSelector.vue'
 import AgentEditor from '@/components/chat/AgentEditor.vue'
 import ChatMessage from '@/components/chat/ChatMessage.vue'
 import ChatInput from '@/components/chat/ChatInput.vue'
+import SelectionMenu from '@/components/chat/SelectionMenu.vue'
+import WordLookupModal from '@/components/chat/WordLookupModal.vue'
 import CorrectionSummary from '@/components/corrections/CorrectionSummary.vue'
-import type { Agent } from '@/types'
+import { lookupWord, explainSelection } from '@/services/llm'
+import { fetchDictionary, type DictMeaning } from '@/services/dictionary'
 
 const route = useRoute()
 const router = useRouter()
 const chatStore = useChatStore()
 const settingsStore = useSettingsStore()
+const flashcardStore = useFlashcardStore()
 
 const isWaiting = ref(false)
 const prefillText = ref('')
@@ -94,6 +99,110 @@ function clearContext() {
   if (confirm(`Clear all messages with ${activeAgent.value?.name ?? 'this agent'}?`)) {
     chatStore.clearAgentMemory(chatStore.activeAgentId)
   }
+}
+
+// --- Word lookup / Ask AI on text selection ---
+const menu = ref({ visible: false, x: 0, y: 0, term: '', context: '', canDictionary: false })
+const lookup = ref({
+  open: false,
+  mode: 'dictionary' as 'dictionary' | 'ai',
+  term: '',
+  content: '',
+  loading: false,
+  added: false,
+  meanings: [] as DictMeaning[],
+  sourceUrl: '',
+  dictLoading: false,
+})
+
+// Bumped per lookup so a slow response from a previous lookup can't write into a newer one.
+let lookupSeq = 0
+
+function onLookup(p: { text: string; context: string; x: number; y: number }) {
+  const wordCount = p.text.split(/\s+/).filter(Boolean).length
+  menu.value = {
+    visible: true,
+    x: p.x,
+    y: p.y,
+    term: p.text,
+    context: p.context,
+    canDictionary: wordCount === 1,
+  }
+}
+
+function closeMenu() {
+  menu.value.visible = false
+}
+
+async function runLookup(mode: 'dictionary' | 'ai') {
+  const { term, context } = menu.value
+  closeMenu()
+  const seq = ++lookupSeq
+  lookup.value = {
+    open: true,
+    mode,
+    term,
+    content: '',
+    loading: true,
+    added: false,
+    meanings: [],
+    sourceUrl: '',
+    dictLoading: mode === 'dictionary',
+  }
+
+  // Dictionary mode: fetch dict.cc translations in parallel with the AI note.
+  if (mode === 'dictionary') {
+    fetchDictionary(term)
+      .then((res) => {
+        if (seq !== lookupSeq) return
+        lookup.value.meanings = res.meanings
+        lookup.value.sourceUrl = res.sourceUrl
+      })
+      .catch(() => {
+        if (seq !== lookupSeq) return
+        lookup.value.sourceUrl = `https://www.dict.cc/?s=${encodeURIComponent(term)}`
+      })
+      .finally(() => {
+        if (seq === lookupSeq) lookup.value.dictLoading = false
+      })
+  }
+
+  try {
+    const stream = mode === 'dictionary' ? lookupWord(term, context) : explainSelection(term, context)
+    for await (const chunk of stream) {
+      if (seq !== lookupSeq) return
+      lookup.value.content += chunk
+    }
+  } catch {
+    if (seq === lookupSeq && !lookup.value.content.trim() && mode === 'ai') {
+      lookup.value.content = 'Lookup is unavailable right now — please check your local LLM connection.'
+    }
+  } finally {
+    if (seq === lookupSeq) {
+      lookup.value.content = lookup.value.content.trim()
+      lookup.value.loading = false
+    }
+  }
+}
+
+function addLookupToDeck() {
+  const deck = flashcardStore.getOrCreateAutoDeck('Vocabulary')
+  const parts: string[] = []
+  if (lookup.value.meanings.length) {
+    parts.push(lookup.value.meanings.map((m) => m.english).join(', '))
+  }
+  if (lookup.value.content.trim()) parts.push(lookup.value.content.trim())
+  flashcardStore.addCard({
+    front: lookup.value.term,
+    back: parts.join('\n\n'),
+    deckId: deck.id,
+    sourceType: 'manual',
+  })
+  lookup.value.added = true
+}
+
+function closeLookup() {
+  lookup.value.open = false
 }
 
 async function sendMessage(text: string) {
@@ -188,6 +297,7 @@ async function sendMessage(text: string) {
         :message="msg"
         :agent-id="chatStore.activeAgentId"
         @ask-why="onAskWhy"
+        @lookup="onLookup"
       />
 
       <div v-if="isWaiting && streamingContent" class="streaming-message">
@@ -213,6 +323,30 @@ async function sendMessage(text: string) {
         @send="sendMessage"
       />
     </footer>
+
+    <SelectionMenu
+      v-if="menu.visible"
+      :x="menu.x"
+      :y="menu.y"
+      :can-dictionary="menu.canDictionary"
+      @dictionary="runLookup('dictionary')"
+      @ask-ai="runLookup('ai')"
+      @close="closeMenu"
+    />
+
+    <WordLookupModal
+      v-if="lookup.open"
+      :term="lookup.term"
+      :mode="lookup.mode"
+      :content="lookup.content"
+      :loading="lookup.loading"
+      :added="lookup.added"
+      :meanings="lookup.meanings"
+      :source-url="lookup.sourceUrl"
+      :dict-loading="lookup.dictLoading"
+      @add-to-deck="addLookupToDeck"
+      @close="closeLookup"
+    />
   </div>
 </template>
 

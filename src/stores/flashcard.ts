@@ -195,6 +195,7 @@ export const useFlashcardStore = defineStore(
       reviewCard,
       getDueCards,
       getDueCounts,
+      getOrCreateAutoDeck,
       autoGenerateFromMistake,
       autoGenerateFromWord,
       seedDefaultDecks,

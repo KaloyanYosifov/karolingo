@@ -7,7 +7,10 @@ import { useCorrections } from '@/composables/useCorrections'
 import { useChatStore } from '@/stores/chat'
 
 const props = defineProps<{ message: MessageWithCorrections; agentId?: string }>()
-const emit = defineEmits<{ 'ask-why': [question: string] }>()
+const emit = defineEmits<{
+  'ask-why': [question: string]
+  lookup: [payload: { text: string; context: string; x: number; y: number }]
+}>()
 
 const chatStore = useChatStore()
 const corrections = useCorrections()
@@ -41,6 +44,23 @@ function renderMarkdown(text: string): string {
     .replace(/\*(.*?)\*/g, '<em>$1</em>')
     .replace(/`(.*?)`/g, '<code>$1</code>')
     .replace(/\n/g, '<br>')
+}
+
+function onContextMenu(e: MouseEvent) {
+  const selection = window.getSelection()
+  const raw = selection?.toString() ?? ''
+  // Strip surrounding whitespace and punctuation so "Haus." looks up as "Haus".
+  const text = raw.replace(/^[\s"“”'„.,!?;:()«»]+|[\s"“”'„.,!?;:()«»]+$/g, '')
+  if (!text) return // nothing meaningful selected — let the native menu open
+
+  // Only act on selections that live inside this message's content.
+  const target = e.currentTarget as HTMLElement
+  if (selection && selection.rangeCount > 0) {
+    if (!target.contains(selection.getRangeAt(0).commonAncestorContainer)) return
+  }
+
+  e.preventDefault()
+  emit('lookup', { text, context: displayContent.value, x: e.clientX, y: e.clientY })
 }
 
 function onAskWhy(error: CorrectionError) {
@@ -77,6 +97,7 @@ function onApplyAll() {
         v-if="!isUser"
         class="message-content markdown"
         v-html="renderMarkdown(message.content)"
+        @contextmenu="onContextMenu"
       />
 
       <!-- corrected user message -->
@@ -166,6 +187,11 @@ function onApplyAll() {
   background: #f0f0f0;
   color: #1a1a2e;
   border-bottom-left-radius: 4px;
+}
+
+.message-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .message-time {
