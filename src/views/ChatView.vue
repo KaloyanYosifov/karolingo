@@ -66,12 +66,19 @@ watch(
   },
 )
 
+// Coalesce to one scroll per animation frame — during streaming this is
+// called once per token.
+let scrollQueued = false
 async function scrollToBottom() {
+  if (scrollQueued) return
+  scrollQueued = true
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+  scrollQueued = false
   await nextTick()
   messagesEnd.value?.scrollIntoView({ behavior: 'smooth' })
 }
 
-watch(messages, scrollToBottom, { deep: true })
+watch(() => messages.value.length, scrollToBottom)
 
 function selectAgent(agentId: string) {
   chatStore.switchAgent(agentId)

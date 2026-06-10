@@ -1,6 +1,6 @@
 import { DICT_TIMEOUT_MS, DICT_CACHE_TTL_MS } from '../config'
+import { json, jsonError, fetchWithTimeout, isAbortError } from '../utils/http'
 
-const JSON_HEADERS = { 'Content-Type': 'application/json' }
 const MAX_MEANINGS = 5
 const USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
@@ -94,18 +94,13 @@ export async function handleDict(req: Request): Promise<Response> {
 
   const cached = cache.get(cacheKey)
   if (cached && cached.expires > Date.now()) {
-    return new Response(JSON.stringify(cached.data), { headers: JSON_HEADERS })
+    return json(cached.data)
   }
 
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), DICT_TIMEOUT_MS)
-
   try {
-    const response = await fetch(sourceUrl, {
-      signal: controller.signal,
+    const response = await fetchWithTimeout(sourceUrl, {
       headers: { 'User-Agent': USER_AGENT, 'Accept-Language': 'de,en' },
-    })
-    clearTimeout(timeout)
+    }, DICT_TIMEOUT_MS)
 
     if (!response.ok) {
       return jsonError(`dict.cc returned ${response.status}`, 502)
@@ -119,16 +114,11 @@ export async function handleDict(req: Request): Promise<Response> {
     // Keep the cache from growing without bound.
     if (cache.size > 2000) cache.delete(cache.keys().next().value as string)
 
-    return new Response(JSON.stringify(data), { headers: JSON_HEADERS })
+    return json(data)
   } catch (err: unknown) {
-    clearTimeout(timeout)
-    if (err instanceof Error && err.name === 'AbortError') {
+    if (isAbortError(err)) {
       return jsonError('dict.cc request timed out', 504)
     }
     return jsonError('dict.cc unreachable', 502)
   }
-}
-
-function jsonError(message: string, status: number): Response {
-  return new Response(JSON.stringify({ error: message }), { status, headers: JSON_HEADERS })
 }

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { UserSettings } from '@/types'
-import { apiGet, apiPut } from '@/services/api'
+import { apiGet, apiPersist } from '@/services/api'
 
 export const useSettingsStore = defineStore(
   'settings',
@@ -9,7 +9,6 @@ export const useSettingsStore = defineStore(
     const exerciseSessionSize = ref<number>(10)
     const reviewRatio = ref<number>(0.3)
     const preferredCategories = ref<string[]>([])
-    const activeAgentId = ref<string>('herr-streng')
     const correctionsEnabled = ref<boolean>(true)
 
     async function loadFromApi() {
@@ -18,7 +17,6 @@ export const useSettingsStore = defineStore(
         exerciseSessionSize.value = data.exerciseSessionSize ?? exerciseSessionSize.value
         reviewRatio.value = data.reviewRatio ?? reviewRatio.value
         preferredCategories.value = data.preferredCategories ?? preferredCategories.value
-        activeAgentId.value = data.activeAgentId ?? activeAgentId.value
         correctionsEnabled.value = data.correctionsEnabled ?? correctionsEnabled.value
       } catch {
         // API not available — fall back to persisted state
@@ -31,20 +29,18 @@ export const useSettingsStore = defineStore(
       if (settings.reviewRatio !== undefined) reviewRatio.value = settings.reviewRatio
       if (settings.preferredCategories !== undefined)
         preferredCategories.value = settings.preferredCategories
-      if (settings.activeAgentId !== undefined) activeAgentId.value = settings.activeAgentId
 
-      void apiPut('/api/settings', {
+      apiPersist('/api/settings', {
         exerciseSessionSize: exerciseSessionSize.value,
         reviewRatio: reviewRatio.value,
         preferredCategories: preferredCategories.value,
-        activeAgentId: activeAgentId.value,
         correctionsEnabled: correctionsEnabled.value,
-      }).catch(() => {})
+      }, 'PUT')
     }
 
     function toggleCorrections() {
       correctionsEnabled.value = !correctionsEnabled.value
-      void apiPut('/api/settings', { correctionsEnabled: correctionsEnabled.value }).catch(() => {})
+      apiPersist('/api/settings', { correctionsEnabled: correctionsEnabled.value }, 'PUT')
     }
 
     // Hydrate from API on store init
@@ -54,7 +50,6 @@ export const useSettingsStore = defineStore(
       exerciseSessionSize,
       reviewRatio,
       preferredCategories,
-      activeAgentId,
       correctionsEnabled,
       updateSettings,
       toggleCorrections,

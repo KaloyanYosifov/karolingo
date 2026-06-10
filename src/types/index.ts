@@ -121,7 +121,6 @@ export interface UserSettings {
   exerciseSessionSize: number
   reviewRatio: number
   preferredCategories?: string[]
-  activeAgentId: string
 }
 
 export interface SessionResult {

@@ -31,25 +31,25 @@ describe('useCorrections', () => {
   })
 
   it('addCorrections appends errors to the log', () => {
-    corrections.addCorrections('2026-01-01T00:00:00.000Z', makePayload())
+    corrections.addCorrections({ timestamp: '2026-01-01T00:00:00.000Z', content: '' }, makePayload())
     expect(corrections.sessionErrorLog.value).toHaveLength(1)
     expect(corrections.sessionErrorLog.value[0]?.error.original).toBe('ein Hunger')
   })
 
   it('addCorrections does nothing when payload has no errors', () => {
-    corrections.addCorrections('ts', makePayload({ errors: [], hasErrors: false }))
+    corrections.addCorrections({ timestamp: 'ts', content: '' }, makePayload({ errors: [], hasErrors: false }))
     expect(corrections.sessionErrorLog.value).toHaveLength(0)
   })
 
   it('appends errors from multiple messages', () => {
-    corrections.addCorrections('ts1', makePayload())
-    corrections.addCorrections('ts2', makePayload())
+    corrections.addCorrections({ timestamp: 'ts1', content: '' }, makePayload())
+    corrections.addCorrections({ timestamp: 'ts2', content: '' }, makePayload())
     expect(corrections.sessionErrorLog.value).toHaveLength(2)
   })
 
   it('caps the log at 200 entries', () => {
     for (let i = 0; i < 210; i++) {
-      corrections.addCorrections(`ts${i}`, makePayload())
+      corrections.addCorrections({ timestamp: `ts${i}`, content: '' }, makePayload())
     }
     expect(corrections.sessionErrorLog.value.length).toBeLessThanOrEqual(200)
   })
@@ -70,8 +70,8 @@ describe('useCorrections', () => {
       hasErrors: true,
       overallFeedback: '',
     }
-    corrections.addCorrections('ts1', p1)
-    corrections.addCorrections('ts2', p2)
+    corrections.addCorrections({ timestamp: 'ts1', content: '' }, p1)
+    corrections.addCorrections({ timestamp: 'ts2', content: '' }, p2)
 
     const grouped = corrections.getErrorsByCategory()
     expect(grouped.grammar).toHaveLength(1)
@@ -81,7 +81,7 @@ describe('useCorrections', () => {
   })
 
   it('clearSession resets the log', () => {
-    corrections.addCorrections('ts', makePayload())
+    corrections.addCorrections({ timestamp: 'ts', content: '' }, makePayload())
     corrections.clearSession()
     expect(corrections.sessionErrorLog.value).toHaveLength(0)
   })

@@ -17,9 +17,6 @@ const router = createRouter({
       path: '/exercises/results',
       name: 'results',
       component: () => import('../views/ResultsView.vue'),
-      beforeEnter: (_to, _from, next) => {
-        next()
-      },
     },
     {
       path: '/chat',
@@ -30,9 +27,6 @@ const router = createRouter({
       path: '/chat/:agentId',
       name: 'chat-agent',
       component: () => import('../views/ChatView.vue'),
-      beforeEnter: (_to, _from, next) => {
-        next()
-      },
     },
     {
       path: '/flashcards',
@@ -48,9 +42,6 @@ const router = createRouter({
       path: '/flashcards/:deckId',
       name: 'flashcard-review',
       component: () => import('../views/FlashcardReviewView.vue'),
-      beforeEnter: (_to, _from, next) => {
-        next()
-      },
     },
     {
       path: '/phrases',

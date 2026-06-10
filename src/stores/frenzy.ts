@@ -28,10 +28,6 @@ export const useFrenzyStore = defineStore(
 
     const flashcardStore = useFlashcardStore()
 
-    if (!settings.value.direction) {
-      settings.value.direction = DEFAULT_SETTINGS.direction
-    }
-
     const answerField = computed<'front' | 'back'>(() => {
       const dir = activeSession.value?.settings.direction ?? settings.value.direction
       return dir === 'back-to-front' ? 'front' : 'back'
@@ -58,20 +54,6 @@ export const useFrenzyStore = defineStore(
       () => activeSession.value !== null && activeSession.value.status === 'active',
     )
 
-    const sessionSummary = computed(() => {
-      const session = activeSession.value
-      if (!session) return null
-      const total = session.results.length
-      const correct = session.results.filter((r) => r.isCorrect).length
-      return {
-        accuracy: total > 0 ? (correct / total) * 100 : 0,
-        bestStreak: session.bestStreak,
-        totalScore: session.score,
-        cardsReviewed: total,
-        incorrectCards: session.results.filter((r) => !r.isCorrect),
-      }
-    })
-
     const incorrectCards = computed(() => {
       const session = activeSession.value
       if (!session) return []
@@ -83,11 +65,20 @@ export const useFrenzyStore = defineStore(
         }))
     })
 
+    const HISTORY_CAP = 50
+
+    function pushHistory(session: FrenzySession) {
+      sessionHistory.value.push({ ...session })
+      if (sessionHistory.value.length > HISTORY_CAP) {
+        sessionHistory.value.splice(0, sessionHistory.value.length - HISTORY_CAP)
+      }
+    }
+
     function startSession(deckIds: string[]): FrenzySession {
       if (activeSession.value && activeSession.value.status === 'active') {
         activeSession.value.status = 'abandoned'
         activeSession.value.completedAt = new Date().toISOString()
-        sessionHistory.value.push({ ...activeSession.value })
+        pushHistory(activeSession.value)
       }
 
       const cardOrder = selectCardsForFrenzy({
@@ -144,7 +135,7 @@ export const useFrenzyStore = defineStore(
 
       const quality = deriveQuality(isCorrect, responseTimeMs, timerDurationMs)
 
-      const result: FrenzyCardResult = {
+      return finishCard(session, card.id, {
         cardId: card.id,
         userAnswer,
         correctAnswer,
@@ -153,18 +144,7 @@ export const useFrenzyStore = defineStore(
         timedOut: false,
         pointsEarned,
         quality,
-      }
-
-      session.results.push(result)
-      flashcardStore.reviewCard(card.id, quality)
-
-      session.currentIndex++
-      if (session.currentIndex >= session.cardOrder.length) {
-        session.status = 'completed'
-        session.completedAt = new Date().toISOString()
-      }
-
-      return result
+      })
     }
 
     function expireCard(): FrenzyCardResult {
@@ -177,7 +157,7 @@ export const useFrenzyStore = defineStore(
       session.streak = 0
       session.comboMultiplier = 1
 
-      const result: FrenzyCardResult = {
+      return finishCard(session, card.id, {
         cardId: card.id,
         userAnswer: '',
         correctAnswer: card[answerField.value],
@@ -186,10 +166,16 @@ export const useFrenzyStore = defineStore(
         timedOut: true,
         pointsEarned: 0,
         quality: 0,
-      }
+      })
+    }
 
+    function finishCard(
+      session: FrenzySession,
+      cardId: string,
+      result: FrenzyCardResult,
+    ): FrenzyCardResult {
       session.results.push(result)
-      flashcardStore.reviewCard(card.id, 0)
+      flashcardStore.reviewCard(cardId, result.quality)
 
       session.currentIndex++
       if (session.currentIndex >= session.cardOrder.length) {
@@ -210,7 +196,7 @@ export const useFrenzyStore = defineStore(
         session.completedAt = new Date().toISOString()
       }
 
-      sessionHistory.value.push({ ...session })
+      pushHistory(session)
       const ended = { ...session }
       activeSession.value = null
       return ended
@@ -232,10 +218,6 @@ export const useFrenzyStore = defineStore(
       settings.value = merged
     }
 
-    function clearHistory() {
-      sessionHistory.value = []
-    }
-
     return {
       activeSession,
       settings,
@@ -245,7 +227,6 @@ export const useFrenzyStore = defineStore(
       promptField,
       progress,
       isSessionActive,
-      sessionSummary,
       incorrectCards,
       startSession,
       answerCard,
@@ -253,7 +234,6 @@ export const useFrenzyStore = defineStore(
       endSession,
       resumeSession,
       updateSettings,
-      clearHistory,
     }
   },
   {

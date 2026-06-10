@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { ColloquialPhrase } from '@/types'
-import { mapSetSerializer } from './persistSerializer'
+import { mapSetSerializer, reviveMapsAndSets } from './persistSerializer'
+import { apiPersist } from '@/services/api'
 
 export const usePhraseStore = defineStore(
   'phrases',
@@ -24,6 +25,7 @@ export const usePhraseStore = defineStore(
       } else {
         bookmarks.value.add(phraseId)
       }
+      apiPersist(`/api/phrases/${phraseId}/bookmark`, {})
     }
 
     function getBookmarked(): ColloquialPhrase[] {
@@ -41,13 +43,7 @@ export const usePhraseStore = defineStore(
   {
     persist: {
       serializer: mapSetSerializer,
-      afterHydrate: (ctx) => {
-        if (!(ctx.store.bookmarks instanceof Set)) {
-          ctx.store.bookmarks = new Set(
-            Array.isArray(ctx.store.bookmarks) ? ctx.store.bookmarks : [],
-          )
-        }
-      },
+      afterHydrate: (ctx) => reviveMapsAndSets(ctx.store, { sets: ['bookmarks'] }),
     },
   },
 )

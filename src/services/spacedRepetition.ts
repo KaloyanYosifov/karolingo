@@ -24,13 +24,12 @@ export function sm2(card: Flashcard, quality: number): Flashcard {
   return { ...card, interval, repetition, efactor, dueDate: dueDate.toISOString() }
 }
 
-export function isDue(card: Flashcard): boolean {
+export function dueCutoffMs(): number {
   const today = new Date()
   today.setHours(23, 59, 59, 999)
-  return new Date(card.dueDate) <= today
+  return today.getTime()
 }
 
-export function getQualityFromButton(button: 'again' | 'hard' | 'good' | 'easy'): number {
-  const map = { again: 0, hard: 3, good: 4, easy: 5 }
-  return map[button]
+export function isDue(card: Flashcard): boolean {
+  return new Date(card.dueDate).getTime() <= dueCutoffMs()
 }

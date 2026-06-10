@@ -17,6 +17,38 @@ import { seedDatabase } from './db/seed'
 
 seedDatabase()
 
+interface Route {
+  path: string
+  exact?: boolean
+  method?: string
+  handler: (req: Request) => Promise<Response>
+  skipBodyLimit?: boolean
+}
+
+const routes: Route[] = [
+  { path: '/api/chat', exact: true, method: 'POST', handler: handleChat },
+  { path: '/api/extract', exact: true, method: 'POST', handler: handleExtract },
+  { path: '/api/extract-text', exact: true, method: 'POST', handler: handleExtractText },
+  { path: '/api/dict', method: 'GET', handler: handleDict },
+  { path: '/api/words', handler: handleWords },
+  { path: '/api/sentences', handler: handleSentences },
+  { path: '/api/phrases', handler: handlePhrases },
+  { path: '/api/flashcards', handler: handleFlashcards },
+  { path: '/api/corrections', handler: handleCorrections },
+  { path: '/api/mistakes', handler: handleMistakes },
+  { path: '/api/settings', handler: handleSettings },
+  { path: '/api/exercise', handler: handleExercise },
+  { path: '/api/transcribe', exact: true, method: 'POST', handler: handleTranscribe, skipBodyLimit: true },
+]
+
+function matchRoute(path: string, method: string): Route | undefined {
+  return routes.find(
+    (r) =>
+      (r.method === undefined || r.method === method) &&
+      (r.exact ? path === r.path : path.startsWith(r.path)),
+  )
+}
+
 function getCorsOrigin(req: Request): string {
   const origin = req.headers.get('origin') ?? ''
   return ALLOWED_ORIGINS.has(origin) ? origin : ''
@@ -48,8 +80,13 @@ Bun.serve({
       return new Response('Not found', { status: 404 })
     }
 
+    const matched = matchRoute(path, req.method)
+    if (!matched) {
+      return new Response('Not found', { status: 404 })
+    }
+
     const contentLength = req.headers.get('content-length')
-    if (contentLength && path !== '/api/transcribe') {
+    if (contentLength && !matched.skipBodyLimit) {
       if (parseInt(contentLength) > MAX_JSON_BODY_BYTES) {
         return new Response(JSON.stringify({ error: 'Request body too large' }), {
           status: 413,
@@ -58,37 +95,7 @@ Bun.serve({
       }
     }
 
-    let response: Response
-
-    if (path === '/api/chat' && req.method === 'POST') {
-      response = await handleChat(req)
-    } else if (path === '/api/extract' && req.method === 'POST') {
-      response = await handleExtract(req)
-    } else if (path === '/api/extract-text' && req.method === 'POST') {
-      response = await handleExtractText(req)
-    } else if (path.startsWith('/api/dict') && req.method === 'GET') {
-      response = await handleDict(req)
-    } else if (path.startsWith('/api/words')) {
-      response = await handleWords(req)
-    } else if (path.startsWith('/api/sentences')) {
-      response = await handleSentences(req)
-    } else if (path.startsWith('/api/phrases')) {
-      response = await handlePhrases(req)
-    } else if (path.startsWith('/api/flashcards')) {
-      response = await handleFlashcards(req)
-    } else if (path.startsWith('/api/corrections')) {
-      response = await handleCorrections(req)
-    } else if (path.startsWith('/api/mistakes')) {
-      response = await handleMistakes(req)
-    } else if (path.startsWith('/api/settings')) {
-      response = await handleSettings(req)
-    } else if (path.startsWith('/api/exercise')) {
-      response = await handleExercise(req)
-    } else if (path === '/api/transcribe' && req.method === 'POST') {
-      response = await handleTranscribe(req)
-    } else {
-      return new Response('Not found', { status: 404 })
-    }
+    const response = await matched.handler(req)
 
     const origin = getCorsOrigin(req)
     if (origin) {

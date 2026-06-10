@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import type { FrenzySession, FrenzyCardResult, Flashcard, FlashcardDeck } from '@/types'
+import type { FrenzySession, FrenzyCardResult, Flashcard } from '@/types'
 
 const props = defineProps<{
   session: FrenzySession | null
   incorrectCards: Array<FrenzyCardResult & { card: Flashcard | null }>
-  decks: Map<string, FlashcardDeck>
 }>()
 
 const emit = defineEmits<{
@@ -34,28 +33,6 @@ const timeElapsed = computed(() => {
   const secs = seconds % 60
   return `${mins}:${secs.toString().padStart(2, '0')}`
 })
-
-const isMultiDeck = computed(
-  () => props.session !== null && props.session.deckIds.length > 1,
-)
-
-const deckGroups = computed(() => {
-  if (!props.session || !isMultiDeck.value) return []
-  const groups = new Map<string, { deck: FlashcardDeck | undefined; results: FrenzyCardResult[] }>()
-  for (const result of props.session.results) {
-    const card = Array.from(props.decks.values()).length > 0 ? findCardDeck(result.cardId) : undefined
-    const deckId = card ?? 'unknown'
-    if (!groups.has(deckId)) {
-      groups.set(deckId, { deck: props.decks.get(deckId), results: [] })
-    }
-    groups.get(deckId)!.results.push(result)
-  }
-  return Array.from(groups.values())
-})
-
-function findCardDeck(_cardId: string): string | undefined {
-  return props.session?.deckIds[0]
-}
 
 const visibleMistakes = computed(() =>
   props.incorrectCards.filter((c) => !dismissedCards.value.has(c.cardId)),
@@ -96,17 +73,6 @@ function dismissMistake(cardId: string) {
         <div class="stat-card">
           <span class="stat-big">{{ timeElapsed }}</span>
           <span class="stat-label">Time</span>
-        </div>
-      </div>
-
-      <!-- Multi-deck breakdown -->
-      <div v-if="isMultiDeck && deckGroups.length > 1" class="deck-breakdown">
-        <h3>By Deck</h3>
-        <div v-for="group in deckGroups" :key="group.deck?.id ?? 'unknown'" class="deck-group">
-          <span class="deck-group-name">{{ group.deck?.name ?? 'Unknown' }}</span>
-          <span class="deck-group-stats">
-            {{ group.results.filter((r) => r.isCorrect).length }}/{{ group.results.length }} correct
-          </span>
         </div>
       </div>
 
@@ -215,40 +181,6 @@ function dismissMistake(cardId: string) {
   color: #888;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-}
-
-.deck-breakdown {
-  background: #f9f9fb;
-  border-radius: 12px;
-  padding: 1rem;
-}
-
-.deck-breakdown h3 {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #555;
-  margin: 0 0 0.5rem;
-}
-
-.deck-group {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid #eee;
-}
-
-.deck-group:last-child {
-  border-bottom: none;
-}
-
-.deck-group-name {
-  font-weight: 600;
-  color: #1a1a2e;
-}
-
-.deck-group-stats {
-  color: #666;
-  font-size: 0.85rem;
 }
 
 .result-actions {

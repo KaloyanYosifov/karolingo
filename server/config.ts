@@ -1,6 +1,8 @@
 export const LLM_BASE_URL = 'http://localhost:6003'
 export const LLM_MODEL = 'good-MOE-MTP'
 export const LLM_TIMEOUT_MS = 30_000
+// Extraction generates far more tokens than chat turns, so it gets a longer leash.
+export const EXTRACT_LLM_TIMEOUT_MS = 120_000
 export const EXTRACT_TIMEOUT_MS = 15_000
 export const EXTRACT_MAX_BODY_BYTES = 5 * 1024 * 1024
 export const DICT_TIMEOUT_MS = 10_000

@@ -1,3 +1,5 @@
+import { apiPost } from '@/services/api'
+
 export interface ExtractUrlResult {
   title: string
   content: string
@@ -35,30 +37,12 @@ export interface ExtractTextResult {
 }
 
 export async function extractFromUrl(url: string): Promise<ExtractUrlResult> {
-  const res = await fetch('/api/extract', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: 'Unknown error' }))
-    throw new Error(err.error ?? `Extract failed with status ${res.status}`)
-  }
-  return res.json()
+  return apiPost('/api/extract', { url })
 }
 
 export async function extractFromText(
   text: string,
   focusAreas: string[] = ['vocabulary', 'sentences', 'phrases'],
 ): Promise<ExtractTextResult> {
-  const res = await fetch('/api/extract-text', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, focusAreas }),
-  })
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: 'Unknown error' }))
-    throw new Error(err.error ?? `Extract-text failed with status ${res.status}`)
-  }
-  return res.json()
+  return apiPost('/api/extract-text', { text, focusAreas })
 }

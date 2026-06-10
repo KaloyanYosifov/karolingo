@@ -1,3 +1,23 @@
+// Coerce plain objects/arrays left over from pre-serializer localStorage data
+// back into Map/Set after hydration.
+export function reviveMapsAndSets(
+  store: Record<string, unknown>,
+  spec: { maps?: string[]; sets?: string[] },
+) {
+  for (const key of spec.maps ?? []) {
+    const v = store[key]
+    if (!(v instanceof Map)) {
+      store[key] = new Map(Object.entries((v as Record<string, unknown>) ?? {}))
+    }
+  }
+  for (const key of spec.sets ?? []) {
+    const v = store[key]
+    if (!(v instanceof Set)) {
+      store[key] = new Set(Array.isArray(v) ? v : [])
+    }
+  }
+}
+
 export const mapSetSerializer = {
   serialize(value: unknown): string {
     return JSON.stringify(value, (_, v) => {

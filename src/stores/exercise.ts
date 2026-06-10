@@ -4,7 +4,7 @@ import type { ExerciseProgress, SessionResult, SessionSummary, Sentence, Word } 
 import { selectExercises, scoreSession, type ExerciseItem } from '@/services/exerciseEngine'
 import { useSettingsStore } from './settings'
 import { useFlashcardStore } from './flashcard'
-import { mapSetSerializer } from './persistSerializer'
+import { mapSetSerializer, reviveMapsAndSets } from './persistSerializer'
 
 export const useExerciseStore = defineStore(
   'exercise',
@@ -14,11 +14,9 @@ export const useExerciseStore = defineStore(
     const exerciseProgress = ref<Map<string, ExerciseProgress>>(new Map())
     const sessionHistory = ref<SessionSummary[]>([])
     const sentences = ref<Sentence[]>([])
-    const words = ref<Word[]>([])
 
     function startSession(sentenceList: Sentence[], wordList: Word[]) {
       sentences.value = sentenceList
-      words.value = wordList
       sessionResults.value = []
 
       const settings = useSettingsStore()
@@ -90,37 +88,23 @@ export const useExerciseStore = defineStore(
       }
     }
 
-    function addWord(word: Word) {
-      if (!words.value.some((w) => w.id === word.id)) {
-        words.value.push(word)
-      }
-    }
-
     return {
       currentSession,
       sessionResults,
       exerciseProgress,
       sessionHistory,
       sentences,
-      words,
       startSession,
       submitAnswer,
       completeSession,
       getReviewItems,
       addSentence,
-      addWord,
     }
   },
   {
     persist: {
       serializer: mapSetSerializer,
-      afterHydrate: (ctx) => {
-        if (!(ctx.store.exerciseProgress instanceof Map)) {
-          ctx.store.exerciseProgress = new Map(
-            Object.entries(ctx.store.exerciseProgress ?? {}),
-          )
-        }
-      },
+      afterHydrate: (ctx) => reviveMapsAndSets(ctx.store, { maps: ['exerciseProgress'] }),
     },
   },
 )

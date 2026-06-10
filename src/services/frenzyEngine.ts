@@ -1,34 +1,35 @@
 import type { Flashcard, CardSelectionOptions } from '@/types'
-import { isDue } from '@/services/spacedRepetition'
+import { dueCutoffMs } from '@/services/spacedRepetition'
+import { shuffle } from '@/utils/shuffle'
 
 export function selectCardsForFrenzy(options: CardSelectionOptions): string[] {
   const { deckIds, cards, maxCards } = options
   const deckSet = new Set(deckIds)
-  const due: Flashcard[] = []
-  const notDue: Flashcard[] = []
+  const cutoff = dueCutoffMs()
+  const due: { card: Flashcard; dueTime: number }[] = []
+  const notDue: { card: Flashcard; dueTime: number }[] = []
 
   for (const card of cards.values()) {
     if (!deckSet.has(card.deckId)) continue
     if (!card.front.trim() || !card.back.trim()) continue
-    if (isDue(card)) {
-      due.push(card)
+    const dueTime = new Date(card.dueDate).getTime()
+    if (dueTime <= cutoff) {
+      due.push({ card, dueTime })
     } else {
-      notDue.push(card)
+      notDue.push({ card, dueTime })
     }
   }
 
-  const now = Date.now()
+  // Most overdue first, then lowest efactor
   due.sort((a, b) => {
-    const aOverdue = now - new Date(a.dueDate).getTime()
-    const bOverdue = now - new Date(b.dueDate).getTime()
-    if (bOverdue !== aOverdue) return bOverdue - aOverdue
-    return a.efactor - b.efactor
+    if (a.dueTime !== b.dueTime) return a.dueTime - b.dueTime
+    return a.card.efactor - b.card.efactor
   })
 
-  notDue.sort((a, b) => new Date(a.dueDate).getTime() - new Date(b.dueDate).getTime())
+  notDue.sort((a, b) => a.dueTime - b.dueTime)
 
   const selected = [...due, ...notDue]
-  return selected.slice(0, maxCards).map((c) => c.id)
+  return selected.slice(0, maxCards).map((e) => e.card.id)
 }
 
 export function generateDistractors(correctCard: Flashcard, pool: Flashcard[], count: number, answerField: 'front' | 'back' = 'back'): string[] {
@@ -45,13 +46,7 @@ export function generateDistractors(correctCard: Flashcard, pool: Flashcard[], c
     return Math.abs(a[answerField].length - correctLen) - Math.abs(b[answerField].length - correctLen)
   })
 
-  const picked = candidates.slice(0, Math.max(count * 2, 6))
-  for (let i = picked.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    const tmp = picked[i]!
-    picked[i] = picked[j]!
-    picked[j] = tmp
-  }
+  const picked = shuffle(candidates.slice(0, Math.max(count * 2, 6)))
 
   return picked.slice(0, count).map((c) => c[answerField])
 }

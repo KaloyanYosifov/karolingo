@@ -1,4 +1,5 @@
-import { LLM_BASE_URL, LLM_MODEL } from '../config'
+import { LLM_BASE_URL, LLM_MODEL, EXTRACT_LLM_TIMEOUT_MS } from '../config'
+import { json, jsonError, fetchWithTimeout } from '../utils/http'
 
 interface ExtractTextRequest {
   text?: string
@@ -34,16 +35,10 @@ export async function handleExtractText(req: Request): Promise<Response> {
     const retryParsed = tryParseJSON(retry)
     if (!retryParsed) return jsonError('Could not parse extraction result', 422)
 
-    return new Response(JSON.stringify(retryParsed), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    })
+    return json(retryParsed)
   }
 
-  return new Response(JSON.stringify(parsed), {
-    status: 200,
-    headers: { 'Content-Type': 'application/json' },
-  })
+  return json(parsed)
 }
 
 function buildExtractionPrompt(text: string, focusAreas: string[]): string {
@@ -62,7 +57,7 @@ ${text.slice(0, 3000)}`
 
 async function callLLM(prompt: string): Promise<string | null> {
   try {
-    const response = await fetch(`${LLM_BASE_URL}/v1/chat/completions`, {
+    const response = await fetchWithTimeout(`${LLM_BASE_URL}/v1/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -72,7 +67,7 @@ async function callLLM(prompt: string): Promise<string | null> {
         temperature: 0.3,
         max_tokens: 8192,
       }),
-    })
+    }, EXTRACT_LLM_TIMEOUT_MS)
 
     if (!response.ok) return null
     const data = await response.json()
@@ -90,11 +85,4 @@ function tryParseJSON(text: string): unknown {
   } catch {
     return null
   }
-}
-
-function jsonError(message: string, status: number): Response {
-  return new Response(JSON.stringify({ error: message }), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
 }

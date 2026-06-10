@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import type { Flashcard } from '@/types'
 import { generateDistractors } from '@/services/frenzyEngine'
+import { shuffle } from '@/utils/shuffle'
 
 const props = defineProps<{
   card: Flashcard
@@ -32,14 +33,7 @@ const choices = computed(() => {
   if (!useRecognition.value) return [] as string[]
   const distractors = generateDistractors(props.card, props.cardPool, 3, props.answerField)
   const correctAnswer = props.card[props.answerField]
-  const all: string[] = [correctAnswer, ...distractors]
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    const tmp = all[i]!
-    all[i] = all[j]!
-    all[j] = tmp
-  }
-  return all
+  return shuffle([correctAnswer, ...distractors])
 })
 
 onMounted(() => {

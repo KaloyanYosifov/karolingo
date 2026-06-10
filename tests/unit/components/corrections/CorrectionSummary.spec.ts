@@ -48,7 +48,7 @@ describe('CorrectionSummary', () => {
   })
 
   it('shows grammar errors grouped under grammar heading', () => {
-    corrections.addCorrections('ts1', grammarPayload)
+    corrections.addCorrections({ timestamp: 'ts1', content: '' }, grammarPayload)
     const wrapper = mount(CorrectionSummary)
     expect(wrapper.text().toLowerCase()).toContain('grammar')
     expect(wrapper.text()).toContain('ein Hunger')
@@ -56,15 +56,15 @@ describe('CorrectionSummary', () => {
   })
 
   it('shows vocabulary errors under vocabulary heading', () => {
-    corrections.addCorrections('ts2', vocabPayload)
+    corrections.addCorrections({ timestamp: 'ts2', content: '' }, vocabPayload)
     const wrapper = mount(CorrectionSummary)
     expect(wrapper.text().toLowerCase()).toContain('vocabulary')
     expect(wrapper.text()).toContain('machen')
   })
 
   it('shows counts per category', () => {
-    corrections.addCorrections('ts1', grammarPayload)
-    corrections.addCorrections('ts2', grammarPayload)
+    corrections.addCorrections({ timestamp: 'ts1', content: '' }, grammarPayload)
+    corrections.addCorrections({ timestamp: 'ts2', content: '' }, grammarPayload)
     const wrapper = mount(CorrectionSummary)
     // Two grammar errors — count shown somewhere
     expect(wrapper.text()).toContain('2')

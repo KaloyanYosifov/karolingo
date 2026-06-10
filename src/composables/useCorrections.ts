@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import type { CorrectionError, CorrectionPayload, CorrectionCategory } from '@/types'
-import { apiPost } from '@/services/api'
+import { apiPersist } from '@/services/api'
 
 interface SessionErrorEntry {
   messageTimestamp: string
@@ -12,19 +12,22 @@ const SESSION_LOG_CAP = 200
 const sessionErrorLog = ref<SessionErrorEntry[]>([])
 
 export function useCorrections() {
-  function addCorrections(messageTimestamp: string, payload: CorrectionPayload) {
+  function addCorrections(
+    message: { timestamp: string; content: string; agentId?: string },
+    payload: CorrectionPayload,
+  ) {
     for (const error of payload.errors) {
       if (sessionErrorLog.value.length >= SESSION_LOG_CAP) break
-      sessionErrorLog.value.push({ messageTimestamp, error })
+      sessionErrorLog.value.push({ messageTimestamp: message.timestamp, error })
     }
 
-    // Fire-and-forget persistence
-    void apiPost('/api/corrections', {
-      timestamp: messageTimestamp,
-      messageContent: '',
+    apiPersist('/api/corrections', {
+      timestamp: message.timestamp,
+      messageContent: message.content,
+      agentId: message.agentId,
       role: 'user',
       payload,
-    }).catch(() => {})
+    })
   }
 
   function getErrorsByCategory(): Record<CorrectionCategory, SessionErrorEntry[]> {

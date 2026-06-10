@@ -1,4 +1,5 @@
-import type { Sentence, Word, ExerciseProgress, SessionResult, SessionSummary, ExerciseType, ColloquialPhrase } from '@/types'
+import type { Sentence, Word, ExerciseProgress, SessionResult, SessionSummary, ExerciseType } from '@/types'
+import { shuffle } from '@/utils/shuffle'
 
 export interface ExerciseItem {
   id: string
@@ -142,7 +143,7 @@ export function generateFillBlank(
 export function generateReverseExercise(sentence: Sentence, words: Word[]): SentenceBuildExercise {
   const wordMap = new Map(words.map((w) => [w.id, w]))
   const tokens = sentence.english.split(/\s+/).filter(Boolean)
-  const sentenceTiles = tokens.map((token, i) => tokenToWord(token, `rv-${sentence.id}-${i}`, sentence, true))
+  const sentenceTiles = tokens.map((token, i) => tokenToWord(token, `rv-${sentence.id}-${i}`, sentence))
   const distractorTiles = buildDistractorTiles(sentence.distractors, wordMap, `rv-${sentence.id}`, tokens, true)
 
   return {
@@ -152,32 +153,7 @@ export function generateReverseExercise(sentence: Sentence, words: Word[]): Sent
   }
 }
 
-export function generatePhraseExercise(phrase: ColloquialPhrase, allWords: Word[]): SentenceBuildExercise {
-  const words = allWords.slice(0, 6)
-  const exampleWords = phrase.exampleSentence.split(/\s+/).map((token, i) => ({
-    id: `phrase-${phrase.id}-${i}`,
-    german: token,
-    english: token,
-    partOfSpeech: 'other' as const,
-    exampleSentence: phrase.exampleSentence,
-    exampleTranslation: phrase.exampleTranslation,
-    category: phrase.category as Word['category'],
-    level: 'B1' as const,
-    source: 'seed' as const,
-  }))
-  const distractors = shuffle(words).slice(0, 3).map((w, i) => ({
-    ...w,
-    id: `phrase-distractor-${phrase.id}-${i}`,
-  }))
-
-  return {
-    tiles: shuffle([...exampleWords, ...distractors]),
-    correctAnswer: phrase.exampleSentence,
-    englishPrompt: phrase.exampleTranslation,
-  }
-}
-
-function tokenToWord(token: string, id: string, sentence: Sentence, useEnglish = false): Word {
+function tokenToWord(token: string, id: string, sentence: Sentence): Word {
   return {
     id,
     german: token,
@@ -222,13 +198,4 @@ function assignExerciseTypes(count: number): ExerciseType[] {
     else types.push('reverse')
   }
   return shuffle(types)
-}
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr]
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
 }

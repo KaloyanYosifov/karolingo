@@ -213,7 +213,11 @@ db.run(`
 db.run(`INSERT OR IGNORE INTO settings(id) VALUES(1)`)
 
 // Agents are managed client-side; make sure a row exists before
-// inserting anything that references agents(id).
-export function ensureAgent(agentId: string) {
-  db.prepare('INSERT OR IGNORE INTO agents (id, name) VALUES (?, ?)').run(agentId, agentId)
+// inserting anything that references agents(id). When the client sends the
+// agent's display name, store it so the row isn't just an id stub.
+export function ensureAgent(agentId: string, name?: string) {
+  db.prepare('INSERT OR IGNORE INTO agents (id, name) VALUES (?, ?)').run(agentId, name ?? agentId)
+  if (name) {
+    db.prepare('UPDATE agents SET name = ? WHERE id = ?').run(name, agentId)
+  }
 }

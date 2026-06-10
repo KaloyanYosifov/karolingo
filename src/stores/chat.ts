@@ -1,16 +1,16 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { Agent, AgentMemory, Message, MistakeEntry, MessageWithCorrections } from '@/types'
-import { chatCompletion, analyzeCorrections } from '@/services/llm'
+import { chatCompletion, chatCompletionText, analyzeCorrections } from '@/services/llm'
 import { useCorrections } from '@/composables/useCorrections'
 import { agentPersonas } from '@/data/agentPersonas'
 import { useFlashcardStore } from './flashcard'
 import { useSettingsStore } from './settings'
-import { mapSetSerializer } from './persistSerializer'
-import { apiPost } from '@/services/api'
+import { mapSetSerializer, reviveMapsAndSets } from './persistSerializer'
+import { apiPersist } from '@/services/api'
 
-const MAX_HISTORY = 40
 const SUMMARY_TRIGGER = 40
+const MISTAKE_LOG_CAP = 100
 
 export const useChatStore = defineStore(
   'chat',
@@ -92,11 +92,13 @@ export const useChatStore = defineStore(
       const memory = agentMemories.value.get(agentId)
       if (!agent || !memory) return
 
+      const correctionsEnabled = useSettingsStore().correctionsEnabled
       const userMessage: MessageWithCorrections = {
         role: 'user',
         content: userContent,
         timestamp: new Date().toISOString(),
-        correctionsStatus: 'pending',
+        // 'failed' renders without the pending dot — no corrections will arrive
+        correctionsStatus: correctionsEnabled ? 'pending' : 'failed',
       }
       memory.conversationHistory.push(userMessage)
       const userMsgIndex = memory.conversationHistory.length - 1
@@ -140,12 +142,7 @@ export const useChatStore = defineStore(
       // Run corrections in the background so sendMessage returns immediately after
       // streaming — the input is re-enabled without waiting for the corrections call.
       // The pending dot in ChatMessage is visible while corrections are in-flight.
-      if (!useSettingsStore().correctionsEnabled) {
-        const mem0 = agentMemories.value.get(agentId)
-        const msg0 = mem0?.conversationHistory[userMsgIndex] as MessageWithCorrections | undefined
-        if (msg0) mem0!.conversationHistory.splice(userMsgIndex, 1, { ...msg0, correctionsStatus: 'failed' })
-        return
-      }
+      if (!correctionsEnabled) return
       void (async () => {
         const payload = await analyzeCorrections(userContent)
         const mem = agentMemories.value.get(agentId)
@@ -157,7 +154,10 @@ export const useChatStore = defineStore(
           : { ...currentMsg, correctionsStatus: 'failed' }
         mem.conversationHistory.splice(userMsgIndex, 1, updated)
         if (payload) {
-          useCorrections().addCorrections(userMessage.timestamp, payload)
+          useCorrections().addCorrections(
+            { timestamp: userMessage.timestamp, content: userContent, agentId },
+            payload,
+          )
           for (const error of payload.errors) {
             addMistake(agentId, {
               mistake: error.original,
@@ -202,28 +202,27 @@ export const useChatStore = defineStore(
       const agent = agents.value.get(agentId)
 
       try {
-        const summaryTokens: string[] = []
-        for await (const token of chatCompletion(
-          [
-            {
-              role: 'system',
-              content: `You are summarizing a German language learning conversation for ${agent?.name ?? 'an AI teacher'}. Summarize key topics discussed, mistakes made, and progress. Keep it brief (3-5 sentences).`,
-            },
-            {
-              role: 'user',
-              content:
-                'Summarize this conversation:\n' +
-                toSummarize.map((m) => `${m.role}: ${m.content}`).join('\n'),
-            },
-          ],
-          { stream: false },
-        )) {
-          summaryTokens.push(token)
-        }
+        // Fold the previous summary into the input and replace it, so the
+        // summary (and with it the system prompt) stays a fixed size.
+        const previous = memory.summary
+          ? `Previous summary:\n${memory.summary}\n\n`
+          : ''
+        const newSummary = await chatCompletionText([
+          {
+            role: 'system',
+            content: `You are summarizing a German language learning conversation for ${agent?.name ?? 'an AI teacher'}. Summarize key topics discussed, mistakes made, and progress. Keep it brief (3-5 sentences).`,
+          },
+          {
+            role: 'user',
+            content:
+              previous +
+              'Summarize this conversation:\n' +
+              toSummarize.map((m) => `${m.role}: ${m.content}`).join('\n'),
+          },
+        ])
 
-        const newSummary = summaryTokens.join('')
         if (newSummary) {
-          memory.summary = (memory.summary ? memory.summary + '\n\n' : '') + newSummary
+          memory.summary = newSummary
           memory.conversationHistory = memory.conversationHistory.slice(20)
         }
       } catch {
@@ -246,8 +245,11 @@ export const useChatStore = defineStore(
         ...mistake,
       }
       memory.mistakeLog.push(entry)
+      if (memory.mistakeLog.length > MISTAKE_LOG_CAP) {
+        memory.mistakeLog.splice(0, memory.mistakeLog.length - MISTAKE_LOG_CAP)
+      }
       useFlashcardStore().autoGenerateFromMistake(entry)
-      void apiPost('/api/mistakes', entry).catch(() => {})
+      apiPersist('/api/mistakes', { ...entry, agentName: agents.value.get(agentId)?.name })
     }
 
     function getAgentMistakes(agentId: string): MistakeEntry[] {
@@ -280,14 +282,7 @@ export const useChatStore = defineStore(
   {
     persist: {
       serializer: mapSetSerializer,
-      afterHydrate: (ctx) => {
-        if (!(ctx.store.agents instanceof Map)) {
-          ctx.store.agents = new Map(Object.entries(ctx.store.agents ?? {}))
-        }
-        if (!(ctx.store.agentMemories instanceof Map)) {
-          ctx.store.agentMemories = new Map(Object.entries(ctx.store.agentMemories ?? {}))
-        }
-      },
+      afterHydrate: (ctx) => reviveMapsAndSets(ctx.store, { maps: ['agents', 'agentMemories'] }),
     },
   },
 )

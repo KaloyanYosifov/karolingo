@@ -84,12 +84,7 @@ function abandonAndRestart() {
   startFrenzy()
 }
 
-function onAnswer(userAnswer: string) {
-  const card = frenzyStore.currentCard
-  if (!card) return
-
-  const result = frenzyStore.answerCard(userAnswer)
-
+function showFeedback(result: { isCorrect: boolean; correctAnswer: string }) {
   feedbackResult.value = {
     isCorrect: result.isCorrect,
     correctAnswer: result.correctAnswer,
@@ -107,24 +102,14 @@ function onAnswer(userAnswer: string) {
   }, 1200)
 }
 
+function onAnswer(userAnswer: string) {
+  const card = frenzyStore.currentCard
+  if (!card) return
+  showFeedback(frenzyStore.answerCard(userAnswer))
+}
+
 function onTimeout() {
-  const result = frenzyStore.expireCard()
-
-  feedbackResult.value = {
-    isCorrect: false,
-    correctAnswer: result.correctAnswer,
-  }
-  viewState.value = 'feedback'
-
-  setTimeout(() => {
-    feedbackResult.value = null
-    if (!frenzyStore.isSessionActive) {
-      viewState.value = 'results'
-    } else {
-      cardStartTime.value = performance.now()
-      viewState.value = 'playing'
-    }
-  }, 1200)
+  showFeedback(frenzyStore.expireCard())
 }
 
 function endEarly() {
@@ -305,7 +290,6 @@ function exitFrenzy() {
       v-else-if="viewState === 'results'"
       :session="frenzyStore.activeSession ?? frenzyStore.sessionHistory[frenzyStore.sessionHistory.length - 1] ?? null"
       :incorrect-cards="frenzyStore.incorrectCards"
-      :decks="flashcardStore.decks"
       @done="exitFrenzy"
     />
 

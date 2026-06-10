@@ -1,5 +1,6 @@
 import { EXTRACT_TIMEOUT_MS, EXTRACT_MAX_BODY_BYTES } from '../config'
 import { extractReadableContent } from '../utils/readability'
+import { json, jsonError, fetchWithTimeout, isAbortError } from '../utils/http'
 
 const BLOCKED_HOSTS = [
   /^localhost$/i,
@@ -45,15 +46,10 @@ export async function handleExtract(req: Request): Promise<Response> {
     return jsonError('Requests to internal/private network addresses are not allowed', 403)
   }
 
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), EXTRACT_TIMEOUT_MS)
-
   try {
-    const response = await fetch(url, {
-      signal: controller.signal,
+    const response = await fetchWithTimeout(url, {
       headers: { 'User-Agent': 'GermanB1LearningApp/1.0' },
-    })
-    clearTimeout(timeout)
+    }, EXTRACT_TIMEOUT_MS)
 
     if (!response.ok) {
       return jsonError(`Target URL returned ${response.status}`, 502)
@@ -74,26 +70,15 @@ export async function handleExtract(req: Request): Promise<Response> {
       return jsonError('Could not extract readable content', 422)
     }
 
-    return new Response(
-      JSON.stringify({
-        title: result.title,
-        content: result.textContent,
-        excerpt: result.excerpt,
-      }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } },
-    )
+    return json({
+      title: result.title,
+      content: result.textContent,
+      excerpt: result.excerpt,
+    })
   } catch (err: unknown) {
-    clearTimeout(timeout)
-    if (err instanceof Error && err.name === 'AbortError') {
+    if (isAbortError(err)) {
       return jsonError('Request timeout', 502)
     }
     return jsonError('URL unreachable', 502)
   }
-}
-
-function jsonError(message: string, status: number): Response {
-  return new Response(JSON.stringify({ error: message }), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
 }

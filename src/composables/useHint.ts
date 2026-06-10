@@ -1,5 +1,4 @@
 import { ref, computed } from 'vue'
-import type { Word } from '@/types'
 
 export function useHint(correctWords: string[], maxHints = 3) {
   const hintsUsed = ref(0)

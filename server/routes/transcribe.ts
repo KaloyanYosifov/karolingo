@@ -1,7 +1,7 @@
 import { unlink } from 'node:fs/promises'
 import { WHISPER_MODEL, WHISPER_TIMEOUT_MS } from '../config'
+import { json } from '../utils/http'
 
-const EXTRA_HEADERS: Record<string, string> = {}
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024
 
 const ALLOWED_MIMES: Record<string, string> = {
@@ -14,13 +14,6 @@ const ALLOWED_MIMES: Record<string, string> = {
   // Chrome labels audio-only WebM recordings as video/webm
   'video/webm': 'webm',
   'video/ogg': 'ogg',
-}
-
-function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json', ...EXTRA_HEADERS },
-  })
 }
 
 export async function handleTranscribe(req: Request): Promise<Response> {

@@ -59,15 +59,23 @@ export async function* chatCompletion(
   }
 }
 
+async function collectStream(iter: AsyncIterable<string>): Promise<string> {
+  const chunks: string[] = []
+  for await (const chunk of iter) {
+    chunks.push(chunk)
+  }
+  return chunks.join('')
+}
+
+function extractJsonBlock(raw: string): string | null {
+  return raw.match(/\{[\s\S]*\}/)?.[0] ?? null
+}
+
 export async function chatCompletionText(
   messages: Pick<Message, 'role' | 'content'>[],
   options: Omit<ChatOptions, 'stream'> = {},
 ): Promise<string> {
-  const chunks: string[] = []
-  for await (const chunk of chatCompletion(messages, { ...options, stream: false })) {
-    chunks.push(chunk)
-  }
-  return chunks.join('')
+  return collectStream(chatCompletion(messages, { ...options, stream: false }))
 }
 
 export async function checkAnswerWithLLM(
@@ -96,8 +104,7 @@ Is the student correct?`
   )
 
   try {
-    const jsonMatch = raw.match(/\{[\s\S]*\}/)
-    const parsed = JSON.parse(jsonMatch?.[0] ?? raw)
+    const parsed = JSON.parse(extractJsonBlock(raw) ?? raw)
     return { correct: Boolean(parsed.correct), explanation: String(parsed.explanation ?? '') }
   } catch {
     const correct = /\bcorrect\b/i.test(raw) && !/\bincorrect\b/i.test(raw)
@@ -128,10 +135,10 @@ If there are no errors, return exactly: {"errors":[],"hasErrors":false,"overallF
 Return ONLY the JSON object. Nothing else. No markdown. No prose.`
 
 function parseCorrectionPayload(raw: string): CorrectionPayload | null {
-  const jsonMatch = raw.match(/\{[\s\S]*\}/)
-  if (!jsonMatch) return null
+  const block = extractJsonBlock(raw)
+  if (!block) return null
   try {
-    const parsed = JSON.parse(jsonMatch[0])
+    const parsed = JSON.parse(block)
     if (!Array.isArray(parsed.errors)) return null
     const errors: CorrectionError[] = parsed.errors
       .filter(
@@ -224,18 +231,17 @@ async function completeShort(
   user: string,
   maxTokens: number,
 ): Promise<string> {
-  const chunks: string[] = []
-  for await (const chunk of chatCompletion(
-    [
-      { role: 'system', content: system },
-      { role: 'user', content: user },
-      { role: 'assistant', content: '<think>\n</think>\n' },
-    ],
-    { stream: true, temperature: 0.2, maxTokens },
-  )) {
-    chunks.push(chunk)
-  }
-  return chunks.join('').trim()
+  const out = await collectStream(
+    chatCompletion(
+      [
+        { role: 'system', content: system },
+        { role: 'user', content: user },
+        { role: 'assistant', content: '<think>\n</think>\n' },
+      ],
+      { stream: true, temperature: 0.2, maxTokens },
+    ),
+  )
+  return out.trim()
 }
 
 /** Fallback for the deck card back when dict.cc has no entry: 1-3 English translations. */
@@ -279,11 +285,10 @@ export async function analyzeCorrections(
         ...messages,
         { role: 'assistant', content: '<think>\n</think>\n' },
       ]
-      const chunks: string[] = []
-      for await (const chunk of chatCompletion(messagesWithPrefill, { stream: true, temperature: 0, maxTokens: 1024 })) {
-        chunks.push(chunk)
-      }
-      return chunks.join('') || null
+      const out = await collectStream(
+        chatCompletion(messagesWithPrefill, { stream: true, temperature: 0, maxTokens: 1024 }),
+      )
+      return out || null
     } catch {
       return null
     }
