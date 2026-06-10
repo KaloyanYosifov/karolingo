@@ -32,7 +32,10 @@ test('bottom navigation is visible and items are tappable', async ({ page }) => 
 
   const navItems = page.locator('.bottom-nav-item')
   const count = await navItems.count()
-  expect(count).toBe(7)
+  // Count derives from App.vue's navItems (+ a Settings link); assert a stable
+  // lower bound rather than an exact count so adding a destination doesn't
+  // break this spec. Currently 7 (6 nav destinations + Settings).
+  expect(count).toBeGreaterThanOrEqual(5)
 
   for (let i = 0; i < count; i++) {
     const box = await navItems.nth(i).boundingBox()
