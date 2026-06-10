@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import ErrorHighlight from '@/components/corrections/ErrorHighlight.vue'
 import type { CorrectionError } from '@/types'
 
@@ -16,6 +17,11 @@ const makeError = (overrides: Partial<CorrectionError> = {}): CorrectionError =>
 const content = 'Ich habe ein Hunger heute.'
 
 describe('ErrorHighlight', () => {
+  // The tooltip is teleported to <body>; clear leftovers between tests
+  afterEach(() => {
+    document.body.innerHTML = ''
+  })
+
   it('renders text before the error span', () => {
     const wrapper = mount(ErrorHighlight, {
       props: { content, errors: [makeError()] },
@@ -80,21 +86,24 @@ describe('ErrorHighlight', () => {
     })
     const span = wrapper.find('.error-span')
     await span.trigger('click')
-    expect(wrapper.find('.correction-tooltip').exists()).toBe(true)
+    // the tooltip is rendered via <Teleport to="body">, outside the wrapper subtree
+    expect(document.body.querySelector('.correction-tooltip')).not.toBeNull()
+    wrapper.unmount()
   })
 
   it('emits ask-why event with error when ask button in tooltip is clicked', async () => {
     const wrapper = mount(ErrorHighlight, {
       props: { content, errors: [makeError()] },
     })
-    // open tooltip
+    // open tooltip (teleported to <body>)
     await wrapper.find('.error-span').trigger('click')
-    // click the ask-why button inside the tooltip
-    const askBtn = wrapper.find('.ask-why-btn')
-    expect(askBtn.exists()).toBe(true)
-    await askBtn.trigger('click')
+    const askBtn = document.body.querySelector('.ask-why-btn') as HTMLElement | null
+    expect(askBtn).not.toBeNull()
+    askBtn!.click()
+    await nextTick()
     const events = wrapper.emitted('ask-why')
     expect(events).toBeTruthy()
     expect(events?.[0]?.[0]).toMatchObject({ original: 'ein Hunger' })
+    wrapper.unmount()
   })
 })
