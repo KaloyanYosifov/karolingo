@@ -1,4 +1,4 @@
-import { db } from '../db/index'
+import { db, ensureAgent } from '../db/index'
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 
@@ -65,6 +65,8 @@ export async function handleCorrections(req: Request): Promise<Response> {
     if (req.method === 'POST') {
       const body = await req.json() as any
       const { agentId, messageContent, role, timestamp, payload } = body
+
+      if (agentId) ensureAgent(agentId)
 
       const insertAll = db.transaction(() => {
         const msgResult = db.prepare(`
