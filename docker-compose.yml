@@ -1,0 +1,67 @@
+# E2E test stack: Bun API + Vite frontend + Playwright runner.
+#
+#   docker compose run --rm playwright   # starts api + frontend, runs the suite,
+#                                        # exits with the test status; deps stay
+#                                        # warm for fast re-runs
+#   docker compose down -v               # tear down (incl. the throwaway test DB)
+#
+# Notes:
+# - node_modules and server/data are masked with anonymous volumes so the
+#   containers never write platform-specific binaries or a test database
+#   into your working copy. Your dev app.db is untouched.
+# - The Playwright image version must match @playwright/test in package.json.
+# - No LLM container is needed: the E2E fixtures mock /api/chat.
+
+services:
+  api:
+    image: oven/bun:1
+    working_dir: /app
+    volumes:
+      - .:/app
+      - api_node_modules:/app/node_modules
+      - api_data:/app/server/data
+    command: sh -c "bun install && bun run server/index.ts"
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://localhost:3001/api/settings').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  frontend:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    environment:
+      API_PROXY_TARGET: http://api:3001
+    volumes:
+      - .:/app
+      - frontend_node_modules:/app/node_modules
+    command: sh -c "npm ci && npx vite --host 0.0.0.0"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5173').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 120s
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.60.0-noble
+    working_dir: /app
+    environment:
+      BASE_URL: http://frontend:5173
+    volumes:
+      - .:/app
+      - playwright_node_modules:/app/node_modules
+    command: sh -c "npm ci && npx playwright test"
+    depends_on:
+      frontend:
+        condition: service_healthy
+
+volumes:
+  api_node_modules:
+  frontend_node_modules:
+  api_data:
+  playwright_node_modules:

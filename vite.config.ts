@@ -12,10 +12,12 @@ export default defineConfig({
     },
   },
   server: {
-    "allowedHosts": ["host.docker.internal"],
+    // "frontend" is the docker-compose service name (see docker-compose.yml)
+    allowedHosts: ['host.docker.internal', 'frontend'],
     proxy: {
       '/api': {
-        target: 'http://localhost:3001',
+        // Overridden in docker-compose so the proxy reaches the api container
+        target: process.env.API_PROXY_TARGET ?? 'http://localhost:3001',
         changeOrigin: true,
       },
     },
