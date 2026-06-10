@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
+import { mount } from '@vue/test-utils'
 import { defineComponent, nextTick } from 'vue'
 import { useVisualViewport } from '@/composables/useVisualViewport'
 
@@ -21,10 +21,10 @@ describe('useVisualViewport', () => {
     listeners = new Map()
     mockVV = {
       height: 812,
-      addEventListener: vi.fn((event: string, handler: EventListener) => {
+      addEventListener: vi.fn<(...args: any[]) => any>((event: string, handler: EventListener) => {
         listeners.set(event, handler)
       }),
-      removeEventListener: vi.fn(),
+      removeEventListener: vi.fn<(...args: any[]) => any>(),
     }
     vi.stubGlobal('innerHeight', 812)
     Object.defineProperty(window, 'visualViewport', { value: mockVV, writable: true, configurable: true })

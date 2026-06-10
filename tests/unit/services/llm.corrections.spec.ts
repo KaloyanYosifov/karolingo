@@ -4,7 +4,7 @@ import { analyzeCorrections } from '@/services/llm'
 function mockFetch(responseText: string, ok = true) {
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockResolvedValue({
+    vi.fn<(...args: any[]) => any>().mockResolvedValue({
       ok,
       status: ok ? 200 : 502,
       json: async () => ({
@@ -64,7 +64,7 @@ describe('analyzeCorrections', () => {
   it('returns null when LLM returns invalid JSON (after retry)', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({
         ok: true,
         status: 200,
         json: async () => ({
@@ -164,7 +164,7 @@ describe('analyzeCorrections', () => {
   })
 
   it('returns null when fetch fails', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network error')))
+    vi.stubGlobal('fetch', vi.fn<(...args: any[]) => any>().mockRejectedValue(new Error('Network error')))
     const result = await analyzeCorrections('test')
     expect(result).toBeNull()
   })

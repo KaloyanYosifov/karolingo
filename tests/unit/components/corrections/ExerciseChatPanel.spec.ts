@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import ExerciseChatPanel from '@/components/corrections/ExerciseChatPanel.vue'
 
 vi.mock('@/services/llm', () => ({
-  chatCompletion: vi.fn(async function* () {
+  chatCompletion: vi.fn<(...args: any[]) => any>(async function* () {
     yield 'Das'
     yield ' Verb'
     yield ' muss'

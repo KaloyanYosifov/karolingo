@@ -26,7 +26,7 @@ describe('LLM client', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({
         ok: true,
         status: 200,
         body: mockStream,
@@ -47,7 +47,7 @@ describe('LLM client', () => {
   it('returns string for non-streaming response', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({
         ok: true,
         status: 200,
         json: async () => ({
@@ -71,7 +71,7 @@ describe('LLM client', () => {
   it('throws on 502 response', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({
         ok: false,
         status: 502,
         json: async () => ({ error: 'LLM unreachable' }),
@@ -90,7 +90,7 @@ describe('LLM client', () => {
   it('throws on 504 response', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({
         ok: false,
         status: 504,
         json: async () => ({ error: 'Gateway timeout' }),
@@ -128,7 +128,7 @@ describe('LLM client', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({ ok: true, status: 200, body: mockStream }),
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({ ok: true, status: 200, body: mockStream }),
     )
 
     const result = chatCompletion([{ role: 'user', content: 'Hi' }], { stream: true })

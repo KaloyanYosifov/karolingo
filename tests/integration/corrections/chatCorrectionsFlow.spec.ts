@@ -43,7 +43,7 @@ describe('Chat corrections flow', () => {
 
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({ ok: true, status: 200, body: mockStream }),
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({ ok: true, status: 200, body: mockStream }),
     )
 
     const store = useChatStore()
@@ -75,7 +75,7 @@ describe('Chat corrections flow', () => {
     vi.spyOn(llm, 'analyzeCorrections').mockResolvedValue(null)
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({ ok: true, status: 200, body: mockStream }),
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({ ok: true, status: 200, body: mockStream }),
     )
 
     const store = useChatStore()

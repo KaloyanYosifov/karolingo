@@ -11,7 +11,7 @@ describe('Chat Conversation Flow (Integration)', () => {
   function mockStreamResponse(content: string) {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({
         ok: true,
         status: 200,
         body: (() => {
