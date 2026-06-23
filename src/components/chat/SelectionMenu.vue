@@ -42,8 +42,8 @@ onUnmounted(() => {
   position: fixed;
   z-index: 9999;
   width: 180px;
-  background: #1a1a2e;
-  border-radius: 10px;
+  background: var(--color-ink);
+  border-radius: 0;
   padding: 0.3rem;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   display: flex;
@@ -57,7 +57,7 @@ onUnmounted(() => {
   color: #f0f0f0;
   text-align: left;
   padding: 0.5rem 0.6rem;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;

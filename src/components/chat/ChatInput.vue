@@ -93,14 +93,14 @@ const wrapStyle = computed(() =>
   align-items: flex-end;
   gap: 0.5rem;
   background: #fff;
-  border: 2px solid #e0e0e0;
-  border-radius: 12px;
+  border: 2px solid var(--color-border);
+  border-radius: 0;
   padding: 0.5rem;
   transition: border-color 0.2s;
 }
 
 .chat-input-wrap:focus-within {
-  border-color: #4361ee;
+  border-color: var(--color-primary);
 }
 
 .chat-input {
@@ -117,10 +117,10 @@ const wrapStyle = computed(() =>
 }
 
 .send-btn {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   width: 36px;
   height: 36px;
   cursor: pointer;
@@ -133,7 +133,7 @@ const wrapStyle = computed(() =>
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #3451d4;
+  background: var(--color-primary-dark);
 }
 
 .send-btn:disabled {

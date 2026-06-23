@@ -111,8 +111,8 @@ function newSession() {
   align-items: center;
   gap: 2rem;
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 2rem;
   margin-bottom: 1.5rem;
 }
@@ -141,7 +141,7 @@ function newSession() {
 .score-number {
   font-size: 2rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
 }
 
 .score-label {
@@ -163,7 +163,7 @@ function newSession() {
 .stat-value {
   font-size: 1.75rem;
   font-weight: 700;
-  color: #4361ee;
+  color: var(--color-primary);
 }
 
 .stat-label {
@@ -185,8 +185,8 @@ function newSession() {
 
 .mistake-item {
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -220,7 +220,7 @@ function newSession() {
   font-size: 1.3rem;
   padding: 2rem;
   background: #d1fae5;
-  border-radius: 12px;
+  border-radius: 0;
   margin-bottom: 1.5rem;
 }
 
@@ -235,29 +235,29 @@ function newSession() {
 .btn-secondary {
   padding: 0.75rem 2rem;
   font-size: 1rem;
-  border-radius: 10px;
+  border-radius: 0;
   font-weight: 600;
   cursor: pointer;
 }
 
 .btn-primary {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
   border: none;
 }
 
 .btn-primary:hover {
-  background: #3451d4;
+  background: var(--color-primary-dark);
 }
 
 .btn-secondary {
   background: white;
-  color: #4361ee;
-  border: 2px solid #4361ee;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
 }
 
 .btn-secondary:hover {
-  background: #f0f3ff;
+  background: var(--color-primary-soft);
 }
 
 @media (max-width: 480px) {

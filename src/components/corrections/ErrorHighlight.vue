@@ -147,7 +147,7 @@ onUnmounted(() => {
   cursor: pointer;
   border-bottom: 2px solid #f87171;
   padding-bottom: 1px;
-  border-radius: 2px;
+  border-radius: 0;
   background: rgba(248, 113, 113, 0.12);
 }
 

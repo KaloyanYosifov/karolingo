@@ -77,7 +77,7 @@ const parts = props.exercise.sentenceWithBlank.split('___')
 
 .sentence {
   font-size: 1.2rem;
-  color: #1a1a2e;
+  color: var(--color-ink);
   line-height: 1.8;
   margin: 0;
   text-align: center;
@@ -87,8 +87,8 @@ const parts = props.exercise.sentenceWithBlank.split('___')
   display: inline-block;
   min-width: 80px;
   padding: 0.1rem 0.5rem;
-  border-bottom: 2px solid #4361ee;
-  color: #4361ee;
+  border-bottom: 2px solid var(--color-primary);
+  color: var(--color-primary);
   font-weight: 600;
   text-align: center;
   margin: 0 0.15rem;
@@ -99,14 +99,14 @@ const parts = props.exercise.sentenceWithBlank.split('___')
   color: #065f46;
   border-color: #34d399;
   background: #d1fae5;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .blank.filled.wrong {
   color: #991b1b;
   border-color: #f87171;
   background: #fee2e2;
-  border-radius: 4px;
+  border-radius: 0;
   animation: shake 0.4s ease;
 }
 
@@ -125,7 +125,7 @@ const parts = props.exercise.sentenceWithBlank.split('___')
 .option-btn {
   padding: 0.75rem 1rem;
   border: 2px solid #d0d7de;
-  border-radius: 10px;
+  border-radius: 0;
   background: #fff;
   font-size: 1rem;
   font-family: inherit;
@@ -135,8 +135,8 @@ const parts = props.exercise.sentenceWithBlank.split('___')
 }
 
 .option-btn:hover:not(:disabled) {
-  border-color: #4361ee;
-  background: #f0f3ff;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .option-btn.correct {

@@ -25,7 +25,7 @@ defineProps<{
   align-items: center;
   gap: 1rem;
   padding: 1rem 1.25rem;
-  border-radius: 10px;
+  border-radius: 0;
   font-weight: 500;
 }
 

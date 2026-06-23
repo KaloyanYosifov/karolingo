@@ -320,7 +320,7 @@ function exitFrenzy() {
 .frenzy-header h1 {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0;
   flex: 1;
   text-align: center;
@@ -328,8 +328,8 @@ function exitFrenzy() {
 
 .btn-back {
   background: none;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -339,8 +339,8 @@ function exitFrenzy() {
 
 .btn-settings {
   background: none;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 0.6rem;
   font-size: 1.1rem;
   cursor: pointer;
@@ -349,8 +349,8 @@ function exitFrenzy() {
 
 .settings-panel {
   background: #f9f9fb;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -378,7 +378,7 @@ function exitFrenzy() {
   width: 60px;
   padding: 0.3rem;
   border: 1px solid #ddd;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.9rem;
   font-family: inherit;
 }
@@ -386,7 +386,7 @@ function exitFrenzy() {
 .setting-row select {
   padding: 0.3rem 0.5rem;
   border: 1px solid #ddd;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.9rem;
   font-family: inherit;
 }
@@ -394,7 +394,7 @@ function exitFrenzy() {
 .setting-value {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #4361ee;
+  color: var(--color-primary);
   min-width: 30px;
 }
 
@@ -415,27 +415,27 @@ function exitFrenzy() {
   align-items: center;
   gap: 0.75rem;
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.75rem 1rem;
   cursor: pointer;
   transition: border-color 0.15s;
 }
 
 .deck-check-item:hover {
-  border-color: #4361ee;
+  border-color: var(--color-primary);
 }
 
 .deck-check-name {
   flex: 1;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--color-ink);
 }
 
 .due-badge {
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
-  border-radius: 20px;
+  border-radius: 0;
   padding: 0.15rem 0.5rem;
   font-size: 0.7rem;
   font-weight: 600;
@@ -450,8 +450,8 @@ function exitFrenzy() {
 .dir-btn {
   flex: 1;
   padding: 0.75rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 12px;
+  border: 2px solid var(--color-border);
+  border-radius: 0;
   background: #fff;
   font-size: 1.1rem;
   font-weight: 600;
@@ -461,9 +461,9 @@ function exitFrenzy() {
 }
 
 .dir-btn.active {
-  border-color: #4361ee;
-  background: #f0f3ff;
-  color: #4361ee;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
 }
 
 .start-actions {
@@ -473,10 +473,10 @@ function exitFrenzy() {
 .btn-start {
   width: 100%;
   padding: 0.85rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 12px;
+  border-radius: 0;
   font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
@@ -493,9 +493,9 @@ function exitFrenzy() {
   width: 100%;
   padding: 0.85rem;
   background: #fff;
-  color: #4361ee;
-  border: 2px solid #4361ee;
-  border-radius: 12px;
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: 0;
   font-size: 1.05rem;
   font-weight: 700;
   cursor: pointer;
@@ -505,8 +505,8 @@ function exitFrenzy() {
 .btn-end {
   align-self: center;
   background: none;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 1rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -544,7 +544,7 @@ function exitFrenzy() {
   align-items: center;
   justify-content: center;
   padding: 3rem 2rem;
-  border-radius: 16px;
+  border-radius: 0;
   animation: feedbackPop 0.3s ease-out;
 }
 
@@ -574,7 +574,7 @@ function exitFrenzy() {
 .feedback-answer {
   margin-top: 0.5rem;
   font-size: 1.1rem;
-  color: #1a1a2e;
+  color: var(--color-ink);
   font-weight: 600;
 }
 

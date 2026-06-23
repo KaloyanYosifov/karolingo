@@ -28,7 +28,7 @@ const emit = defineEmits<{ 'update:modelValue': [category: string] }>()
 
 .category-chip {
   padding: 0.35rem 0.9rem;
-  border-radius: 20px;
+  border-radius: 0;
   border: 1.5px solid #d0d7de;
   background: #fff;
   font-size: 0.85rem;
@@ -40,13 +40,13 @@ const emit = defineEmits<{ 'update:modelValue': [category: string] }>()
 }
 
 .category-chip:hover {
-  border-color: #4361ee;
-  color: #4361ee;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .category-chip.active {
-  background: #4361ee;
-  border-color: #4361ee;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
   color: #fff;
 }
 

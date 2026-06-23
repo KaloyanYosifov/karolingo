@@ -190,7 +190,7 @@ function addAllPhrases() {
 .import-header h1 {
   font-size: 1.6rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0 0 0.25rem;
 }
 
@@ -204,7 +204,7 @@ function addAllPhrases() {
   display: flex;
   gap: 0;
   border: 1.5px solid #d0d7de;
-  border-radius: 10px;
+  border-radius: 0;
   overflow: hidden;
   width: fit-content;
 }
@@ -226,7 +226,7 @@ function addAllPhrases() {
 }
 
 .tab.active {
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
 }
 
@@ -235,7 +235,7 @@ function addAllPhrases() {
   width: 100%;
   padding: 0.75rem 1rem;
   border: 1.5px solid #d0d7de;
-  border-radius: 10px;
+  border-radius: 0;
   font-size: 0.95rem;
   font-family: inherit;
   outline: none;
@@ -246,15 +246,15 @@ function addAllPhrases() {
 
 .text-input:focus,
 .url-input:focus {
-  border-color: #4361ee;
+  border-color: var(--color-primary);
 }
 
 .btn-extract {
   padding: 0.7rem 2rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 10px;
+  border-radius: 0;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
@@ -271,7 +271,7 @@ function addAllPhrases() {
 .error-banner {
   background: #fee2e2;
   border: 1px solid #f87171;
-  border-radius: 10px;
+  border-radius: 0;
   padding: 0.75rem 1rem;
   color: #991b1b;
   font-size: 0.9rem;
@@ -285,8 +285,8 @@ function addAllPhrases() {
 
 .result-section {
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1.25rem;
 }
 
@@ -305,10 +305,10 @@ function addAllPhrases() {
 
 .btn-add-all {
   padding: 0.35rem 0.8rem;
-  background: #e0e7ff;
-  color: #4361ee;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -329,7 +329,7 @@ function addAllPhrases() {
 
 .result-german {
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0 0 0.2rem;
   font-size: 0.95rem;
 }
@@ -343,9 +343,9 @@ function addAllPhrases() {
 .grammar-tag {
   display: inline-block;
   font-size: 0.75rem;
-  background: #f0f3ff;
-  color: #4361ee;
-  border-radius: 4px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border-radius: 0;
   padding: 0.1rem 0.4rem;
   margin-top: 0.2rem;
 }
@@ -353,10 +353,10 @@ function addAllPhrases() {
 .btn-add {
   width: 32px;
   height: 32px;
-  border: 2px solid #4361ee;
-  border-radius: 6px;
+  border: 2px solid var(--color-primary);
+  border-radius: 0;
   background: #fff;
-  color: #4361ee;
+  color: var(--color-primary);
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;

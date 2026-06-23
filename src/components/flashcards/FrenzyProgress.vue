@@ -90,15 +90,15 @@ watch(
 .progress-bar {
   flex: 1;
   height: 8px;
-  background: #e0e0e0;
-  border-radius: 4px;
+  background: var(--color-border);
+  border-radius: 0;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: #4361ee;
-  border-radius: 4px;
+  background: var(--color-primary);
+  border-radius: 0;
   transition: width 0.3s ease;
 }
 
@@ -125,7 +125,7 @@ watch(
 .stat-value {
   font-size: 1.1rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
 }
 
 .stat-label {
@@ -141,7 +141,7 @@ watch(
   font-weight: 800;
   font-size: 1rem;
   padding: 0.2rem 0.6rem;
-  border-radius: 8px;
+  border-radius: 0;
   transition: transform 0.2s;
 }
 

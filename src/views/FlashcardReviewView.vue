@@ -98,8 +98,8 @@ function onReview(quality: number) {
 
 .btn-exit {
   background: none;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -118,15 +118,15 @@ function onReview(quality: number) {
 .progress-bar {
   flex: 1;
   height: 8px;
-  background: #e0e0e0;
-  border-radius: 4px;
+  background: var(--color-border);
+  border-radius: 0;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: #4361ee;
-  border-radius: 4px;
+  background: var(--color-primary);
+  border-radius: 0;
   transition: width 0.3s ease;
 }
 
@@ -173,10 +173,10 @@ function onReview(quality: number) {
 
 .btn-primary {
   padding: 0.7rem 1.75rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 10px;
+  border-radius: 0;
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;

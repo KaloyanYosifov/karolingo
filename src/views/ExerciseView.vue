@@ -233,8 +233,8 @@ function getTypeBadge(type: string): string {
 .loading-spinner {
   width: 40px;
   height: 40px;
-  border: 4px solid #e0e0e0;
-  border-top-color: #4361ee;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -259,44 +259,46 @@ function getTypeBadge(type: string): string {
 
 .progress-bar {
   flex: 1;
-  height: 8px;
-  background: #e0e0e0;
-  border-radius: 4px;
+  height: 14px;
+  background: var(--surface);
+  border: var(--border-w) solid var(--ink);
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background: #4361ee;
-  border-radius: 4px;
+  background: var(--yellow);
   transition: width 0.3s ease;
 }
 
 .progress-text {
+  font-family: var(--font-display);
+  font-weight: 700;
   font-size: 0.85rem;
-  color: #666;
+  color: var(--ink);
   white-space: nowrap;
 }
 
 .btn-exit {
-  padding: 0.4rem 0.8rem;
+  padding: 0.45rem 0.9rem;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 0.85rem;
-  background: transparent;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
+  background: var(--surface);
+  border: var(--border-w) solid var(--ink);
   cursor: pointer;
-  color: #888;
+  color: var(--ink);
 }
 
 .btn-exit:hover {
-  background: #f8f9fa;
-  color: #333;
+  background: var(--red);
+  color: var(--paper);
 }
 
 .exercise-card {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 16px;
+  background: var(--surface);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-offset);
   padding: 1.75rem;
   display: flex;
   flex-direction: column;
@@ -306,59 +308,64 @@ function getTypeBadge(type: string): string {
 .exercise-type-badge {
   display: inline-flex;
   align-items: center;
-  background: #e0e7ff;
-  color: #4361ee;
-  border-radius: 20px;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+  background: var(--yellow);
+  color: var(--ink);
+  border: var(--border-w) solid var(--ink);
+  padding: 0.3rem 0.85rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   align-self: flex-start;
 }
 
 .next-controls {
   display: flex;
   justify-content: flex-end;
-  padding-top: 0.5rem;
-  border-top: 1px solid #f0f0f0;
+  padding-top: 1rem;
+  border-top: var(--border-w) solid var(--ink);
 }
 
-.btn-next {
-  padding: 0.65rem 1.75rem;
-  background: #4361ee;
-  color: white;
-  border: none;
-  border-radius: 8px;
+.btn-next,
+.btn-primary {
+  padding: 0.7rem 1.9rem;
+  background: var(--color-primary);
+  color: var(--paper);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-offset-sm);
+  font-family: var(--font-display);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
-.btn-next:hover:not(:disabled) {
-  background: #3451d4;
+.btn-next:hover:not(:disabled),
+.btn-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.btn-next:active:not(:disabled),
+.btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 .btn-next:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
-}
-
-.btn-primary {
-  padding: 0.75rem 2rem;
-  background: #4361ee;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
+  box-shadow: none;
 }
 
 @media (max-width: 480px) {
   .exercise-card {
     padding: var(--card-padding);
     gap: 1rem;
-    border-radius: 12px;
+    border-radius: 0;
   }
 
   .exercise-header {

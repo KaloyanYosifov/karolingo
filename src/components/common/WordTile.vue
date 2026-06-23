@@ -63,36 +63,36 @@ function handleClick() {
   align-items: center;
   justify-content: center;
   padding: 0.5rem 1rem;
-  background: #fff;
-  border: 2px solid #d0d7de;
-  border-radius: 8px;
+  background: var(--paper);
+  border: var(--border-w) solid var(--ink);
   cursor: pointer;
+  font-family: var(--font-display);
   font-size: 1rem;
-  font-weight: 500;
-  color: #1a1a2e;
-  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  font-weight: 600;
+  color: var(--color-ink);
+  transition: background 0.15s, color 0.15s, transform 0.1s, box-shadow 0.12s;
   min-height: 44px;
   user-select: none;
 }
 
 .word-tile:hover:not(.disabled) {
-  border-color: #4361ee;
-  background: #f0f3ff;
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-offset-sm);
 }
 
 .word-tile:active:not(.disabled) {
-  transform: scale(0.94);
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 .word-tile:focus {
-  outline: 2px solid #4361ee;
+  outline: 3px solid var(--yellow);
   outline-offset: 2px;
 }
 
 .word-tile.selected {
-  border-color: #4361ee;
-  background: #4361ee;
-  color: #fff;
+  background: var(--color-primary);
+  color: var(--paper);
 }
 
 .word-tile.disabled {
@@ -105,9 +105,9 @@ function handleClick() {
   bottom: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  background: #1a1a2e;
+  background: var(--color-ink);
   color: #fff;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 0.5rem 0.75rem;
   min-width: 140px;
   text-align: center;
@@ -123,7 +123,7 @@ function handleClick() {
   left: 50%;
   transform: translateX(-50%);
   border: 6px solid transparent;
-  border-top-color: #1a1a2e;
+  border-top-color: var(--color-ink);
 }
 
 .tooltip-english {

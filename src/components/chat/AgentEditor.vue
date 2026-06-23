@@ -132,7 +132,7 @@ function save() {
 .textarea {
   padding: 0.55rem 0.9rem;
   border: 1.5px solid #d0d7de;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.95rem;
   font-family: inherit;
   outline: none;
@@ -141,7 +141,7 @@ function save() {
 
 .input:focus,
 .textarea:focus {
-  border-color: #4361ee;
+  border-color: var(--color-primary);
 }
 
 .textarea {
@@ -159,7 +159,7 @@ function save() {
   width: 36px;
   height: 36px;
   border: 2px solid #d0d7de;
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   font-size: 1.2rem;
   cursor: pointer;
@@ -170,15 +170,15 @@ function save() {
 }
 
 .avatar-option.active {
-  border-color: #4361ee;
-  background: #e0e7ff;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .avatar-input {
   width: 50px;
   padding: 0.4rem;
   border: 1.5px solid #d0d7de;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 1rem;
   text-align: center;
   font-family: inherit;
@@ -194,7 +194,7 @@ function save() {
 .btn-cancel {
   padding: 0.55rem 1.25rem;
   border: 1.5px solid #d0d7de;
-  border-radius: 8px;
+  border-radius: 0;
   background: #fff;
   font-size: 0.9rem;
   cursor: pointer;
@@ -203,10 +203,10 @@ function save() {
 
 .btn-save {
   padding: 0.55rem 1.5rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;

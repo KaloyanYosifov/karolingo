@@ -129,7 +129,7 @@ function addCard() {
 .input {
   padding: 0.55rem 0.9rem;
   border: 1.5px solid #d0d7de;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.95rem;
   font-family: inherit;
   outline: none;
@@ -137,15 +137,15 @@ function addCard() {
 }
 
 .input:focus {
-  border-color: #4361ee;
+  border-color: var(--color-primary);
 }
 
 .btn-save {
   padding: 0.65rem 1.5rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -155,7 +155,7 @@ function addCard() {
 
 .divider {
   border: none;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--color-border);
   margin: 0.5rem 0;
 }
 
@@ -170,7 +170,7 @@ function addCard() {
   background: #22c55e;
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -190,8 +190,8 @@ function addCard() {
   align-items: center;
   gap: 0.5rem;
   padding: 0.4rem 0.75rem;
-  background: #f8f9fa;
-  border-radius: 8px;
+  background: var(--color-background);
+  border-radius: 0;
   font-size: 0.9rem;
 }
 

@@ -26,8 +26,8 @@ const navItems = [
   <div class="app-layout">
     <nav class="sidebar">
       <div class="sidebar-brand">
-        <span class="brand-icon">🇩🇪</span>
-        <span class="brand-text">B1 Learn</span>
+        <span class="brand-mark"><i class="bm-dot"></i><i class="bm-sq"></i></span>
+        <span class="brand-text">DEUTSCH</span>
       </div>
       <ul class="nav-list">
         <li v-for="item in navItems" :key="item.to">
@@ -92,16 +92,17 @@ const navItems = [
 .sidebar {
   display: none;
   flex-direction: column;
-  width: 200px;
-  min-width: 200px;
-  background: #1a1a2e;
-  color: #fff;
-  padding: 1rem 0;
+  width: 224px;
+  min-width: 224px;
+  background: var(--color-ink);
+  color: var(--paper);
+  padding: 0;
   position: fixed;
   top: 0;
   left: 0;
   bottom: 0;
   z-index: 100;
+  border-right: var(--border-w) solid var(--color-ink);
 }
 
 .bottom-nav {
@@ -110,8 +111,8 @@ const navItems = [
   bottom: 0;
   left: 0;
   right: 0;
-  background: #1a1a2e;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-ink);
+  border-top: var(--border-w) solid var(--yellow);
   z-index: 100;
   justify-content: space-around;
   padding: 0.25rem 0;
@@ -123,7 +124,7 @@ const navItems = [
     display: flex;
   }
   .main-content {
-    margin-left: 200px;
+    margin-left: 224px;
     padding-bottom: 1rem !important;
     padding-top: var(--page-padding);
   }
@@ -135,49 +136,76 @@ const navItems = [
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.25rem 1.25rem;
-  font-size: 1.1rem;
-  font-weight: 700;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  margin-bottom: 0.5rem;
+  gap: 0.6rem;
+  padding: 1.5rem 1.4rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border-bottom: var(--border-w) solid var(--paper);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.brand-mark i {
+  width: 18px;
+  height: 18px;
+  display: inline-block;
+}
+.bm-dot {
+  background: var(--red);
+  border-radius: 50%;
+}
+.bm-sq {
+  background: var(--yellow);
 }
 
 .nav-list {
   flex: 1;
   overflow-y: auto;
+  padding: 1rem 0;
 }
 
 .nav-link,
 .settings-link {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.65rem 1.25rem;
-  color: rgba(255, 255, 255, 0.75);
+  gap: 0.85rem;
+  padding: 0.7rem 1.4rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+  color: rgba(242, 236, 225, 0.66);
   text-decoration: none;
+  border-left: 5px solid transparent;
   transition:
     background 0.15s,
-    color 0.15s;
+    color 0.15s,
+    border-color 0.15s;
 }
 
 .nav-link:hover,
 .settings-link:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--paper);
   text-decoration: none;
 }
 
 .nav-link.active {
-  background: rgba(67, 97, 238, 0.3);
-  color: #fff;
-  border-right: 3px solid #4361ee;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--paper);
+  border-left: 5px solid var(--yellow);
 }
 
 .settings-link {
   margin-top: auto;
-  padding: 0.75rem 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 1.1rem 1.4rem;
+  border-top: var(--border-w) solid var(--paper);
+  border-left: 5px solid transparent;
 }
 
 .main-content {
@@ -199,16 +227,18 @@ const navItems = [
   align-items: center;
   gap: 0.15rem;
   padding: 0.4rem 0.25rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(242, 236, 225, 0.6);
   text-decoration: none;
   min-width: 44px;
   min-height: 44px;
   justify-content: center;
   flex: 1;
+  border-top: 3px solid transparent;
 }
 
 .bottom-nav-item.active {
-  color: #4361ee;
+  color: var(--yellow);
+  border-top: 3px solid var(--yellow);
 }
 
 .nav-icon {
@@ -218,18 +248,21 @@ const navItems = [
 
 .nav-label {
   font-size: 0.65rem;
+  font-family: var(--font-display);
+  font-weight: 600;
 }
 
 .global-error-banner {
-  background: #fee2e2;
-  border: 1px solid #f87171;
-  border-radius: 8px;
-  padding: 0.6rem 1rem;
-  margin-bottom: 1rem;
+  background: var(--red);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-offset-sm);
+  padding: 0.7rem 1rem;
+  margin-bottom: 1.25rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #991b1b;
+  color: var(--paper);
+  font-weight: 600;
   font-size: 0.9rem;
 }
 
@@ -237,7 +270,7 @@ const navItems = [
   background: none;
   border: none;
   cursor: pointer;
-  color: #991b1b;
+  color: var(--paper);
   font-size: 1rem;
   padding: 0.1rem;
 }

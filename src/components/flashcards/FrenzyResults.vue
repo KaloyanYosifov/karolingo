@@ -140,7 +140,7 @@ function dismissMistake(cardId: string) {
 .results-header h2 {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0;
 }
 
@@ -152,8 +152,8 @@ function dismissMistake(cardId: string) {
 
 .stat-card {
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1rem;
   text-align: center;
   display: flex;
@@ -162,18 +162,18 @@ function dismissMistake(cardId: string) {
 }
 
 .score-card {
-  border-color: #4361ee;
-  background: #f0f3ff;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .stat-big {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #1a1a2e;
+  color: var(--color-ink);
 }
 
 .score-card .stat-big {
-  color: #4361ee;
+  color: var(--color-primary);
 }
 
 .stat-label {
@@ -195,7 +195,7 @@ function dismissMistake(cardId: string) {
   background: #fff;
   color: #ef4444;
   border: 2px solid #ef4444;
-  border-radius: 12px;
+  border-radius: 0;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -205,10 +205,10 @@ function dismissMistake(cardId: string) {
 .btn-done {
   width: 100%;
   padding: 0.85rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 12px;
+  border-radius: 0;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
@@ -229,8 +229,8 @@ function dismissMistake(cardId: string) {
 
 .btn-back-review {
   background: none;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -246,9 +246,9 @@ function dismissMistake(cardId: string) {
 
 .mistake-card {
   background: #fff;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--color-border);
   border-left: 4px solid #ef4444;
-  border-radius: 12px;
+  border-radius: 0;
   padding: 1rem;
   display: flex;
   flex-direction: column;
@@ -258,7 +258,7 @@ function dismissMistake(cardId: string) {
 .mistake-front {
   font-size: 1.15rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
 }
 
 .mistake-divider {
@@ -293,7 +293,7 @@ function dismissMistake(cardId: string) {
   padding: 0.4rem 1rem;
   background: #f0f0f0;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.85rem;
   cursor: pointer;
   color: #555;
@@ -302,7 +302,7 @@ function dismissMistake(cardId: string) {
 }
 
 .btn-got-it:hover {
-  background: #e0e0e0;
+  background: var(--color-border);
 }
 
 .all-reviewed {

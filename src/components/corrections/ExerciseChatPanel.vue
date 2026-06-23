@@ -117,10 +117,10 @@ function handleKeydown(e: KeyboardEvent) {
 
 <style scoped>
 .exercise-chat-panel {
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1rem;
-  background: #fafafa;
+  background: var(--color-background-soft);
   margin-top: 1.5rem;
 }
 
@@ -138,7 +138,7 @@ function handleKeydown(e: KeyboardEvent) {
 .panel-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0;
 }
 
@@ -148,8 +148,8 @@ function handleKeydown(e: KeyboardEvent) {
   gap: 0.4rem;
   align-items: baseline;
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.5rem 0.75rem;
   font-size: 0.85rem;
   margin-bottom: 0.75rem;
@@ -188,14 +188,14 @@ function handleKeydown(e: KeyboardEvent) {
 
 .msg {
   padding: 0.5rem 0.75rem;
-  border-radius: 10px;
+  border-radius: 0;
   font-size: 0.9rem;
   line-height: 1.5;
   max-width: 85%;
 }
 
 .msg-user {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
   align-self: flex-end;
   border-bottom-right-radius: 2px;
@@ -203,7 +203,7 @@ function handleKeydown(e: KeyboardEvent) {
 
 .msg-ai {
   background: #f0f0f0;
-  color: #1a1a2e;
+  color: var(--color-ink);
   align-self: flex-start;
   border-bottom-left-radius: 2px;
 }
@@ -231,8 +231,8 @@ function handleKeydown(e: KeyboardEvent) {
 
 .panel-input {
   flex: 1;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.5rem;
   font-size: 0.9rem;
   resize: none;
@@ -242,14 +242,14 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 .panel-input:focus {
-  border-color: #4361ee;
+  border-color: var(--color-primary);
 }
 
 .send-btn {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   width: 36px;
   height: 36px;
   cursor: pointer;
@@ -266,7 +266,7 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 .send-btn:hover:not(:disabled) {
-  background: #3451d4;
+  background: var(--color-primary-dark);
 }
 
 @media (max-width: 480px) {

@@ -1,40 +1,63 @@
-/* color palette from <https://github.com/vuejs/theme> */
+/* ============================================================
+   German B1 — "Bauhaus / Weimar" design system
+   Geometric heritage: primary triad on warm paper, heavy ink
+   rules, hard offset shadows. Display = Jost, body = Hanken.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800;900&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap');
+
 :root {
-  --vt-c-white: #ffffff;
-  --vt-c-white-soft: #f8f8f8;
-  --vt-c-white-mute: #f2f2f2;
+  /* ---- raw palette ---- */
+  --paper: #f2ece1;
+  --paper-soft: #ece4d6;
+  --paper-mute: #e4dac8;
+  --surface: #fbf7ef;
+  --ink: #16140f;
+  --ink-soft: #4a463d;
+  --ink-faint: #6f6a5e;
 
-  --vt-c-black: #181818;
-  --vt-c-black-soft: #222222;
-  --vt-c-black-mute: #282828;
+  --red: #d7332b;
+  --red-dark: #b3241d;
+  --blue: #1452cc;
+  --blue-dark: #0f3da0;
+  --yellow: #f4b400;
+  --yellow-soft: #fbe9b0;
+  --green: #2f8f4e;
 
-  --vt-c-indigo: #2c3e50;
+  /* ---- semantic tokens (used app-wide) ---- */
+  --color-primary: var(--blue);
+  --color-primary-dark: var(--blue-dark);
+  --color-primary-soft: #dde6fb;
 
-  --vt-c-divider-light-1: rgba(60, 60, 60, 0.29);
-  --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
-  --vt-c-divider-dark-1: rgba(84, 84, 84, 0.65);
-  --vt-c-divider-dark-2: rgba(84, 84, 84, 0.48);
+  --color-background: var(--paper);
+  --color-background-soft: var(--paper-soft);
+  --color-background-mute: var(--paper-mute);
+  --color-surface: var(--surface);
 
-  --vt-c-text-light-1: var(--vt-c-indigo);
-  --vt-c-text-light-2: rgba(60, 60, 60, 0.66);
-  --vt-c-text-dark-1: var(--vt-c-white);
-  --vt-c-text-dark-2: rgba(235, 235, 235, 0.64);
-}
+  --color-border: #d8cdb8;
+  --color-border-hover: #c2b699;
+  --color-border-strong: var(--ink);
 
-/* semantic color variables for this project */
-:root {
-  --color-background: var(--vt-c-white);
-  --color-background-soft: var(--vt-c-white-soft);
-  --color-background-mute: var(--vt-c-white-mute);
+  --color-ink: var(--ink);
+  --color-heading: var(--ink);
+  --color-text: var(--ink);
+  --color-text-muted: var(--ink-soft);
 
-  --color-border: var(--vt-c-divider-light-2);
-  --color-border-hover: var(--vt-c-divider-light-1);
+  --color-accent: var(--red);
+  --color-highlight: var(--yellow);
 
-  --color-heading: var(--vt-c-text-light-1);
-  --color-text: var(--vt-c-text-light-1);
+  /* ---- shape & motion ---- */
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+  --border-w: 3px;
+  --shadow-offset: 6px 6px 0 var(--ink);
+  --shadow-offset-sm: 4px 4px 0 var(--ink);
+
+  --font-display: 'Jost', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
 
   --section-gap: 160px;
-
   --page-padding: 1.5rem;
   --card-padding: 1.5rem;
   --grid-gap: 1rem;
@@ -45,20 +68,8 @@
     --page-padding: 1rem;
     --card-padding: 1rem;
     --grid-gap: 0.75rem;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: var(--vt-c-black);
-    --color-background-soft: var(--vt-c-black-soft);
-    --color-background-mute: var(--vt-c-black-mute);
-
-    --color-border: var(--vt-c-divider-dark-2);
-    --color-border-hover: var(--vt-c-divider-dark-1);
-
-    --color-heading: var(--vt-c-text-dark-1);
-    --color-text: var(--vt-c-text-dark-2);
+    --shadow-offset: 4px 4px 0 var(--ink);
+    --shadow-offset-sm: 3px 3px 0 var(--ink);
   }
 }
 
@@ -73,26 +84,32 @@
 body {
   min-height: 100dvh;
   color: var(--color-text);
-  background: var(--color-background);
+  background-color: var(--color-background);
+  /* faint constructivist dot grid */
+  background-image: radial-gradient(var(--ink) 0.75px, transparent 0.75px);
+  background-size: 26px 26px;
+  background-position: -1px -1px;
+  background-attachment: fixed;
   transition:
-    color 0.5s,
-    background-color 0.5s;
+    color 0.4s,
+    background-color 0.4s;
   line-height: 1.6;
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    'Fira Sans',
-    'Droid Sans',
-    'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-heading);
+  line-height: 1.05;
 }

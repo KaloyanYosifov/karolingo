@@ -124,8 +124,8 @@ onUnmounted(() => {
 <style scoped>
 .mic-btn {
   background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   height: 36px;
   min-width: 36px;
   padding: 0 0.4rem;
@@ -166,7 +166,7 @@ onUnmounted(() => {
   display: inline-block;
   width: 14px;
   height: 14px;
-  border: 2px solid #4361ee;
+  border: 2px solid var(--color-primary);
   border-top-color: transparent;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;

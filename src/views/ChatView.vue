@@ -394,7 +394,7 @@ async function sendMessage(text: string) {
   align-items: center;
   justify-content: space-between;
   padding: 0.75rem 0;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border);
   margin-bottom: 0.75rem;
 }
 
@@ -420,8 +420,8 @@ async function sendMessage(text: string) {
 
 .toggle-selector-btn {
   background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 0.75rem;
   font-size: 0.85rem;
   cursor: pointer;
@@ -430,14 +430,14 @@ async function sendMessage(text: string) {
 
 .agent-selector-panel {
   padding-bottom: 0.75rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border);
   margin-bottom: 0.75rem;
 }
 
 .llm-unavailable-banner {
   background: #fef3c7;
   border: 1px solid #fbbf24;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 0.65rem 1rem;
   font-size: 0.9rem;
   color: #92400e;
@@ -478,7 +478,7 @@ async function sendMessage(text: string) {
 
 .message-bubble.streaming {
   background: #f0f0f0;
-  border-radius: 16px;
+  border-radius: 0;
   border-bottom-left-radius: 4px;
   padding: 0.65rem 0.95rem;
   max-width: 75%;
@@ -518,7 +518,7 @@ async function sendMessage(text: string) {
 
 .chat-footer {
   padding-top: 0.75rem;
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid var(--color-border);
 }
 
 .header-actions {
@@ -529,8 +529,8 @@ async function sendMessage(text: string) {
 
 .corrections-toggle-btn {
   background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 0.75rem;
   font-size: 0.8rem;
   font-weight: 600;
@@ -540,9 +540,9 @@ async function sendMessage(text: string) {
 }
 
 .corrections-toggle-btn.active {
-  background: #e0e7ff;
-  border-color: #4361ee;
-  color: #4361ee;
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 .corrections-toggle-btn:hover {
@@ -555,8 +555,8 @@ async function sendMessage(text: string) {
 
 .summary-btn {
   background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 0.6rem;
   font-size: 1rem;
   cursor: pointer;
@@ -568,8 +568,8 @@ async function sendMessage(text: string) {
 
 .clear-btn {
   background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 0.4rem 0.6rem;
   font-size: 1rem;
   cursor: pointer;
@@ -581,11 +581,11 @@ async function sendMessage(text: string) {
 }
 
 .summary-panel {
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1rem;
   margin-bottom: 0.75rem;
-  background: #fafafa;
+  background: var(--color-background-soft);
 }
 
 @media (max-width: 480px) {

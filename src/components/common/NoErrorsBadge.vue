@@ -16,7 +16,7 @@ defineProps<{ feedback: string }>()
   gap: 0.3rem;
   background: rgba(52, 211, 153, 0.15);
   border: 1px solid #34d399;
-  border-radius: 6px;
+  border-radius: 0;
   padding: 0.2rem 0.5rem;
   font-size: 0.78rem;
   color: #059669;

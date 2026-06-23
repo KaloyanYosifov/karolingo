@@ -76,7 +76,7 @@ const hasAnyErrors = computed(() =>
 .summary-title {
   font-size: 1rem;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0;
 }
 
@@ -112,7 +112,7 @@ const hasAnyErrors = computed(() =>
 
 .category-name {
   font-weight: 600;
-  color: #4361ee;
+  color: var(--color-primary);
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -120,8 +120,8 @@ const hasAnyErrors = computed(() =>
 
 .category-count {
   background: #e8ecff;
-  color: #4361ee;
-  border-radius: 10px;
+  color: var(--color-primary);
+  border-radius: 0;
   padding: 0.1rem 0.4rem;
   font-size: 0.78rem;
   font-weight: 700;
@@ -142,8 +142,8 @@ const hasAnyErrors = computed(() =>
   gap: 0.4rem;
   padding: 0.2rem 0.4rem;
   background: #fff;
-  border-radius: 5px;
-  border: 1px solid #e0e0e0;
+  border-radius: 0;
+  border: 1px solid var(--color-border);
 }
 
 .entry-wrong {

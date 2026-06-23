@@ -78,8 +78,8 @@ const REVIEW_BUTTONS = [
   position: absolute;
   inset: 0;
   background: #fff;
-  border: 2px solid #e0e0e0;
-  border-radius: 16px;
+  border: 2px solid var(--color-border);
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -108,7 +108,7 @@ const REVIEW_BUTTONS = [
 .card-text {
   font-size: 1.5rem;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--color-ink);
   text-align: center;
   margin: 0;
 }
@@ -130,7 +130,7 @@ const REVIEW_BUTTONS = [
 .review-btn {
   padding: 0.6rem 1.25rem;
   border: 2px solid var(--btn-color);
-  border-radius: 8px;
+  border-radius: 0;
   background: transparent;
   color: var(--btn-color);
   font-size: 0.95rem;

@@ -101,7 +101,7 @@ function deleteDeck(deckId: string) {
 .view-header h1 {
   font-size: 1.6rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0;
 }
 
@@ -118,7 +118,7 @@ function deleteDeck(deckId: string) {
 
 .due-count {
   font-weight: 700;
-  color: #4361ee;
+  color: var(--color-primary);
 }
 
 .btn-frenzy-all {
@@ -126,7 +126,7 @@ function deleteDeck(deckId: string) {
   background: #f59e0b;
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
@@ -141,8 +141,8 @@ function deleteDeck(deckId: string) {
 
 .editor-panel {
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1.5rem;
 }
 

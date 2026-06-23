@@ -73,16 +73,16 @@ function startFrenzy(deckId: string) {
 .deck-list-header h2 {
   font-size: 1.25rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0;
 }
 
 .btn-create {
   padding: 0.5rem 1rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -100,16 +100,16 @@ function startFrenzy(deckId: string) {
   justify-content: space-between;
   align-items: center;
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1rem 1.25rem;
   cursor: pointer;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .deck-card:hover {
-  border-color: #4361ee;
-  box-shadow: 0 2px 8px rgba(67, 97, 238, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(20, 82, 204, 0.1);
 }
 
 .deck-info {
@@ -120,7 +120,7 @@ function startFrenzy(deckId: string) {
 
 .deck-name {
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--color-ink);
 }
 
 .deck-description {
@@ -135,9 +135,9 @@ function startFrenzy(deckId: string) {
 }
 
 .due-badge {
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
-  border-radius: 20px;
+  border-radius: 0;
   padding: 0.2rem 0.6rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -148,7 +148,7 @@ function startFrenzy(deckId: string) {
   background: #f59e0b;
   color: #fff;
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;

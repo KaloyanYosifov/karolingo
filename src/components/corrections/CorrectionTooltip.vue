@@ -31,9 +31,9 @@ const emit = defineEmits<{
 
 <style scoped>
 .correction-tooltip {
-  background: #1a1a2e;
+  background: var(--color-ink);
   color: #f0f0f0;
-  border-radius: 10px;
+  border-radius: 0;
   padding: 0.75rem;
   min-width: 200px;
   max-width: 280px;
@@ -80,9 +80,9 @@ const emit = defineEmits<{
 }
 
 .category-badge {
-  background: rgba(67, 97, 238, 0.3);
+  background: rgba(20, 82, 204, 0.3);
   color: #a5b4fc;
-  border-radius: 4px;
+  border-radius: 0;
   padding: 0.1rem 0.4rem;
   font-size: 0.75rem;
   text-transform: capitalize;
@@ -96,7 +96,7 @@ const emit = defineEmits<{
 .ask-why-btn,
 .apply-btn {
   border: none;
-  border-radius: 5px;
+  border-radius: 0;
   padding: 0.2rem 0.5rem;
   font-size: 0.78rem;
   cursor: pointer;
@@ -113,12 +113,12 @@ const emit = defineEmits<{
 }
 
 .apply-btn {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
 }
 
 .apply-btn:hover {
-  background: #3451d4;
+  background: var(--color-primary-dark);
 }
 
 @media (max-width: 480px) {

@@ -172,20 +172,20 @@ function onApplyAll() {
 .message-bubble {
   max-width: 75%;
   padding: 0.65rem 0.95rem;
-  border-radius: 16px;
+  border-radius: 0;
   font-size: 0.95rem;
   line-height: 1.5;
 }
 
 .message-user .message-bubble {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
   border-bottom-right-radius: 4px;
 }
 
 .message-assistant .message-bubble {
   background: #f0f0f0;
-  color: #1a1a2e;
+  color: var(--color-ink);
   border-bottom-left-radius: 4px;
 }
 
@@ -211,7 +211,7 @@ function onApplyAll() {
 
 .markdown :deep(code) {
   background: rgba(0, 0, 0, 0.1);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 0.1rem 0.3rem;
   font-family: monospace;
   font-size: 0.9em;
@@ -233,10 +233,10 @@ function onApplyAll() {
 
 .apply-all-btn {
   margin-top: 0.4rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 0;
   padding: 0.25rem 0.6rem;
   font-size: 0.78rem;
   cursor: pointer;
@@ -244,7 +244,7 @@ function onApplyAll() {
 }
 
 .apply-all-btn:hover {
-  background: #3451d4;
+  background: var(--color-primary-dark);
 }
 
 .corrections-loading {

@@ -266,9 +266,9 @@ defineExpose({ reset })
 
 /* ── Prompt ── */
 .prompt {
-  background: #f0f3ff;
+  background: var(--color-primary-soft);
   border: 1px solid #c7d2fe;
-  border-radius: 10px;
+  border-radius: 0;
   padding: 1.25rem;
 }
 
@@ -282,7 +282,7 @@ defineExpose({ reset })
 .prompt-label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #4361ee;
+  color: var(--color-primary);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -290,7 +290,7 @@ defineExpose({ reset })
 .prompt-text {
   font-size: 1.2rem;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0;
 }
 
@@ -302,10 +302,10 @@ defineExpose({ reset })
   padding: 0.25rem 0.75rem;
   font-size: 0.8rem;
   font-weight: 600;
-  border-radius: 20px;
-  border: 1.5px solid #4361ee;
+  border-radius: 0;
+  border: 1.5px solid var(--color-primary);
   background: white;
-  color: #4361ee;
+  color: var(--color-primary);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   white-space: nowrap;
@@ -313,23 +313,23 @@ defineExpose({ reset })
 
 .btn-mode-toggle:hover,
 .btn-mode-toggle.active {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
 }
 
 /* ── Tile mode ── */
 .drop-zone {
   min-height: 80px;
-  background: #f8f9fa;
+  background: var(--color-background);
   border: 2px dashed #d0d7de;
-  border-radius: 10px;
+  border-radius: 0;
   padding: 0.75rem;
   transition: border-color 0.2s;
 }
 
 .drop-zone:not(.empty) {
-  border-color: #4361ee;
-  background: #fafbff;
+  border-color: var(--color-primary);
+  background: var(--color-background);
 }
 
 .drop-placeholder {
@@ -355,8 +355,8 @@ defineExpose({ reset })
   min-height: 60px;
   padding: 0.5rem;
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
 }
 
 /* ── Free-text mode ── */
@@ -371,7 +371,7 @@ defineExpose({ reset })
   padding: 0.85rem 1rem;
   font-size: 1.05rem;
   border: 2px solid #d0d7de;
-  border-radius: 10px;
+  border-radius: 0;
   outline: none;
   transition: border-color 0.2s;
   box-sizing: border-box;
@@ -379,11 +379,11 @@ defineExpose({ reset })
 }
 
 .free-text-input:focus {
-  border-color: #4361ee;
+  border-color: var(--color-primary);
 }
 
 .free-text-input:disabled {
-  background: #f8f9fa;
+  background: var(--color-background);
   color: #888;
 }
 
@@ -391,7 +391,7 @@ defineExpose({ reset })
 .hint-message {
   background: #fefce8;
   border: 1px solid #fde68a;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 0.75rem 1rem;
   font-size: 0.9rem;
   color: #92400e;
@@ -403,7 +403,7 @@ defineExpose({ reset })
   align-items: center;
   gap: 0.6rem;
   font-size: 0.9rem;
-  color: #4361ee;
+  color: var(--color-primary);
   font-weight: 500;
 }
 
@@ -412,7 +412,7 @@ defineExpose({ reset })
   width: 16px;
   height: 16px;
   border: 2px solid #c7d2fe;
-  border-top-color: #4361ee;
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
   flex-shrink: 0;
@@ -426,7 +426,7 @@ defineExpose({ reset })
 .ai-note {
   font-size: 0.85rem;
   padding: 0.6rem 0.9rem;
-  border-radius: 8px;
+  border-radius: 0;
   line-height: 1.5;
 }
 
@@ -457,7 +457,7 @@ defineExpose({ reset })
 .btn-submit,
 .btn-hint {
   padding: 0.65rem 1.5rem;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -465,13 +465,13 @@ defineExpose({ reset })
 }
 
 .btn-submit {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
   border: none;
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: #3451d4;
+  background: var(--color-primary-dark);
 }
 
 .btn-submit:disabled {
@@ -481,12 +481,12 @@ defineExpose({ reset })
 
 .btn-hint {
   background: white;
-  color: #4361ee;
-  border: 1px solid #4361ee;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
 }
 
 .btn-hint:hover:not(:disabled) {
-  background: #f0f3ff;
+  background: var(--color-primary-soft);
 }
 
 .btn-hint:disabled {

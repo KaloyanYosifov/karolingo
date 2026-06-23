@@ -91,9 +91,9 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 }
 
 .lookup-modal {
-  background: #1a1a2e;
+  background: var(--color-ink);
   color: #f0f0f0;
-  border-radius: 14px;
+  border-radius: 0;
   padding: 1rem 1.1rem;
   width: 100%;
   max-width: 420px;
@@ -120,9 +120,9 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 }
 
 .lookup-badge {
-  background: rgba(67, 97, 238, 0.3);
+  background: rgba(20, 82, 204, 0.3);
   color: #a5b4fc;
-  border-radius: 6px;
+  border-radius: 0;
   padding: 0.15rem 0.5rem;
   font-size: 0.75rem;
   font-weight: 600;
@@ -260,10 +260,10 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 }
 
 .add-deck-btn {
-  background: #4361ee;
+  background: var(--color-primary);
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   padding: 0.45rem 0.9rem;
   font-size: 0.85rem;
   font-weight: 600;
@@ -271,7 +271,7 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 }
 
 .add-deck-btn:hover:not(:disabled) {
-  background: #3451d4;
+  background: var(--color-primary-dark);
 }
 
 .add-deck-btn.added {

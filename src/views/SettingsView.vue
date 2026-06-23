@@ -154,14 +154,14 @@ function clearAllData() {
 .settings-view h1 {
   font-size: 1.6rem;
   font-weight: 700;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0;
 }
 
 .settings-section {
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -209,7 +209,7 @@ function clearAllData() {
 .cat-chip {
   padding: 0.3rem 0.75rem;
   border: 1.5px solid #d0d7de;
-  border-radius: 20px;
+  border-radius: 0;
   background: #fff;
   font-size: 0.8rem;
   cursor: pointer;
@@ -218,17 +218,17 @@ function clearAllData() {
 }
 
 .cat-chip.active {
-  background: #4361ee;
-  border-color: #4361ee;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
   color: #fff;
 }
 
 .btn-create {
   padding: 0.45rem 0.9rem;
-  background: #4361ee;
+  background: var(--color-primary);
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -236,10 +236,10 @@ function clearAllData() {
 }
 
 .agent-editor-wrap {
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1.25rem;
-  background: #f8f9fa;
+  background: var(--color-background);
 }
 
 .agent-list {
@@ -253,8 +253,8 @@ function clearAllData() {
   align-items: center;
   gap: 0.75rem;
   padding: 0.6rem 0.75rem;
-  background: #f8f9fa;
-  border-radius: 10px;
+  background: var(--color-background);
+  border-radius: 0;
 }
 
 .agent-avatar {
@@ -275,10 +275,10 @@ function clearAllData() {
 
 .default-tag {
   font-size: 0.7rem;
-  background: #e0e7ff;
-  color: #4361ee;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
   padding: 0.1rem 0.4rem;
-  border-radius: 4px;
+  border-radius: 0;
   font-weight: 600;
 }
 
@@ -290,7 +290,7 @@ function clearAllData() {
 .btn-edit {
   padding: 0.3rem 0.7rem;
   border: 1.5px solid #d0d7de;
-  border-radius: 6px;
+  border-radius: 0;
   background: #fff;
   font-size: 0.8rem;
   cursor: pointer;
@@ -300,7 +300,7 @@ function clearAllData() {
 .btn-delete-agent {
   padding: 0.3rem 0.6rem;
   border: 1.5px solid #f87171;
-  border-radius: 6px;
+  border-radius: 0;
   background: #fff;
   color: #ef4444;
   font-size: 0.8rem;
@@ -317,7 +317,7 @@ function clearAllData() {
   background: #ef4444;
   color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;

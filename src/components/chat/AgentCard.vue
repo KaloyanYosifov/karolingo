@@ -46,21 +46,21 @@ const emit = defineEmits<{
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   background: #fff;
-  border: 2px solid #e0e0e0;
-  border-radius: 12px;
+  border: 2px solid var(--color-border);
+  border-radius: 0;
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s;
   position: relative;
 }
 
 .agent-card:hover {
-  border-color: #4361ee;
-  background: #f0f3ff;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .agent-card.active {
-  border-color: #4361ee;
-  background: #e0e7ff;
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .agent-avatar {
@@ -89,7 +89,7 @@ const emit = defineEmits<{
   cursor: pointer;
   font-size: 0.85rem;
   padding: 0.25rem;
-  border-radius: 4px;
+  border-radius: 0;
   transition: color 0.15s, background 0.15s;
 }
 
@@ -104,7 +104,7 @@ const emit = defineEmits<{
   top: -2px;
   width: 10px;
   height: 10px;
-  background: #4361ee;
+  background: var(--color-primary);
   border-radius: 50%;
   border: 2px solid white;
 }

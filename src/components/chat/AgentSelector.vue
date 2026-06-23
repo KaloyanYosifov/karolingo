@@ -56,7 +56,7 @@ const emit = defineEmits<{
   padding: 0.6rem 1rem;
   background: white;
   border: 2px dashed #d0d7de;
-  border-radius: 10px;
+  border-radius: 0;
   color: #666;
   cursor: pointer;
   font-size: 0.9rem;
@@ -66,8 +66,8 @@ const emit = defineEmits<{
 }
 
 .create-agent-btn:hover {
-  border-color: #4361ee;
-  color: #4361ee;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
 }
 
 @media (max-width: 480px) {

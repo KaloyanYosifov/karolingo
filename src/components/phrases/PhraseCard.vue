@@ -56,8 +56,8 @@ function onBookmark(e: Event) {
 <style scoped>
 .phrase-card {
   background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 0;
   padding: 1rem 1.25rem;
   cursor: pointer;
   transition: box-shadow 0.15s, border-color 0.15s;
@@ -65,8 +65,8 @@ function onBookmark(e: Event) {
 }
 
 .phrase-card:hover {
-  border-color: #4361ee;
-  box-shadow: 0 2px 8px rgba(67, 97, 238, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(20, 82, 204, 0.1);
 }
 
 .phrase-header {
@@ -86,15 +86,15 @@ function onBookmark(e: Event) {
 .phrase-german {
   font-size: 1.1rem;
   font-weight: 600;
-  color: #1a1a2e;
+  color: var(--color-ink);
 }
 
 .phrase-category {
   font-size: 0.75rem;
   font-weight: 600;
-  background: #e0e7ff;
-  color: #4361ee;
-  border-radius: 20px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  border-radius: 0;
   padding: 0.15rem 0.6rem;
   text-transform: capitalize;
 }
@@ -142,14 +142,14 @@ function onBookmark(e: Event) {
 
 .phrase-example {
   margin-top: 0.5rem;
-  background: #f8f9fa;
-  border-radius: 8px;
+  background: var(--color-background);
+  border-radius: 0;
   padding: 0.75rem;
 }
 
 .example-german {
   font-weight: 500;
-  color: #1a1a2e;
+  color: var(--color-ink);
   margin: 0 0 0.25rem;
 }
 

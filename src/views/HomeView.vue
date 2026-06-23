@@ -33,51 +33,54 @@ function startPractice() {
 <template>
   <div class="home-view">
     <header class="home-header">
-      <h1>🇩🇪 German B1 Learning</h1>
-      <p class="subtitle">Practice German at B1 level with interactive exercises and AI conversations.</p>
+      <p class="kicker">B1 · Mittelstufe</p>
+      <h1>Guten Tag.<br />Let's build fluency.</h1>
+      <p class="subtitle">
+        Interactive drills, AI conversation partners, and spaced-repetition flashcards — engineered
+        for the B1 plateau.
+      </p>
     </header>
 
     <section class="stats-grid">
       <div class="stat-card">
         <span class="stat-value">{{ totalCompleted }}</span>
-        <span class="stat-label">Exercises Completed</span>
+        <span class="stat-label">Exercises</span>
       </div>
-      <div class="stat-card">
+      <div class="stat-card tone-blue">
         <span class="stat-value">{{ overallAccuracy !== null ? overallAccuracy + '%' : '—' }}</span>
-        <span class="stat-label">Overall Accuracy</span>
+        <span class="stat-label">Accuracy</span>
       </div>
       <div class="stat-card" :class="{ highlight: reviewCount > 0 }">
+        <span v-if="reviewCount > 0" class="corner-dot"></span>
         <span class="stat-value">{{ reviewCount }}</span>
         <span class="stat-label">Needs Review</span>
       </div>
-      <div class="stat-card" :class="{ highlight: totalDueFlashcards > 0 }">
+      <div class="stat-card" :class="{ 'tone-red': totalDueFlashcards > 0 }">
         <span class="stat-value">{{ totalDueFlashcards }}</span>
-        <span class="stat-label">Flashcards Due</span>
+        <span class="stat-label">Cards Due</span>
       </div>
     </section>
 
     <section class="actions">
-      <button class="btn-primary" @click="startPractice">
-        Start Practice
-      </button>
+      <button class="btn-primary" @click="startPractice">Start Practice →</button>
       <button class="btn-secondary" @click="router.push('/flashcards')">
         {{ totalDueFlashcards > 0 ? `Review ${totalDueFlashcards} Due Cards` : 'Flashcards' }}
       </button>
     </section>
 
     <section class="quick-links">
-      <h2>Quick Access</h2>
+      <h2 class="section-h">Quick Access</h2>
       <div class="links-grid">
         <button class="link-card" @click="router.push('/chat')">
-          <span class="link-icon">💬</span>
+          <span class="link-badge badge-red">💬</span>
           <span>Chat with AI Teacher</span>
         </button>
         <button class="link-card" @click="router.push('/phrases')">
-          <span class="link-icon">💡</span>
+          <span class="link-badge badge-yellow">💡</span>
           <span>Browse Phrases</span>
         </button>
         <button class="link-card" @click="router.push('/import')">
-          <span class="link-icon">📥</span>
+          <span class="link-badge badge-blue">📥</span>
           <span>Import Content</span>
         </button>
       </div>
@@ -96,138 +99,220 @@ function startPractice() {
 }
 
 .home-header {
-  text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 2.25rem;
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  color: var(--red);
 }
 
 h1 {
-  font-size: 2rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
+  font-size: clamp(2.1rem, 5.5vw, 3.4rem);
+  font-weight: 900;
+  line-height: 0.96;
+  margin: 0.5rem 0 0.75rem;
 }
 
 .subtitle {
-  color: #666;
+  color: var(--color-text-muted);
   font-size: 1.05rem;
+  font-weight: 500;
+  max-width: 48ch;
 }
 
+/* one bordered strip of color blocks, Bauhaus style */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-bottom: 2.25rem;
+  border: var(--border-w) solid var(--ink);
 }
 
 .stat-card {
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 12px;
-  padding: 1.25rem;
-  text-align: center;
+  background: var(--surface);
+  border-right: var(--border-w) solid var(--ink);
+  padding: 1.4rem 1.25rem;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.3rem;
+}
+
+.stat-card:last-child {
+  border-right: none;
+}
+
+.stat-card.tone-blue {
+  background: var(--blue);
+}
+.stat-card.tone-red {
+  background: var(--red);
+}
+.stat-card.tone-blue .stat-value,
+.stat-card.tone-red .stat-value {
+  color: var(--paper);
+}
+.stat-card.tone-blue .stat-label,
+.stat-card.tone-red .stat-label {
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .stat-card.highlight {
-  border-color: #f59e0b;
-  background: #fffbeb;
+  background: var(--yellow-soft);
+}
+
+.corner-dot {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--yellow);
 }
 
 .stat-value {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #4361ee;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
 }
 
 .stat-label {
-  font-size: 0.8rem;
-  color: #888;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
 }
 
 .actions {
   display: flex;
-  gap: 1rem;
-  justify-content: center;
-  margin-bottom: 2.5rem;
+  gap: 1.1rem;
+  margin-bottom: 2.75rem;
+}
+
+.btn-primary,
+.btn-secondary {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 0.95rem 2.25rem;
+  border: var(--border-w) solid var(--ink);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .btn-primary {
-  padding: 0.85rem 2.5rem;
-  font-size: 1.1rem;
-  background: #4361ee;
-  color: white;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: background 0.2s;
-}
-
-.btn-primary:hover {
-  background: #3451d4;
+  background: var(--yellow);
+  color: var(--ink);
+  box-shadow: var(--shadow-offset);
 }
 
 .btn-secondary {
-  padding: 0.85rem 2rem;
-  font-size: 1rem;
-  background: white;
-  color: #4361ee;
-  border: 2px solid #4361ee;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: background 0.2s;
+  background: var(--surface);
+  color: var(--ink);
 }
 
+.btn-primary:hover,
 .btn-secondary:hover {
-  background: #f0f3ff;
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--ink);
 }
 
-.quick-links h2 {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
-  color: #333;
+.btn-primary:active,
+.btn-secondary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.section-h {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.45rem;
+  margin-bottom: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.section-h::before {
+  content: '';
+  width: 30px;
+  height: 14px;
+  background: var(--blue);
 }
 
 .links-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .link-card {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 1.25rem 1rem;
-  background: #fff;
-  border: 1px solid #e0e0e0;
-  border-radius: 10px;
+  gap: 1rem;
+  padding: 1.4rem 1.25rem;
+  background: var(--surface);
+  border: var(--border-w) solid var(--ink);
   cursor: pointer;
-  font-size: 0.9rem;
-  text-align: center;
-  transition: border-color 0.2s, background 0.2s;
-  font-family: inherit;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.02rem;
+  text-align: left;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
 .link-card:hover {
-  border-color: #4361ee;
-  background: #f0f3ff;
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-offset-sm);
 }
 
-.link-icon {
-  font-size: 1.75rem;
+.link-badge {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  border: var(--border-w) solid var(--ink);
+}
+.badge-red {
+  background: var(--red);
+}
+.badge-yellow {
+  background: var(--yellow);
+}
+.badge-blue {
+  background: var(--blue);
+}
+
+@media (max-width: 760px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stat-card:nth-child(2) {
+    border-right: none;
+  }
+  .stat-card:nth-child(1),
+  .stat-card:nth-child(2) {
+    border-bottom: var(--border-w) solid var(--ink);
+  }
 }
 
 @media (max-width: 600px) {
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--grid-gap);
-  }
-
   .actions {
     flex-direction: column;
     align-items: stretch;
@@ -244,30 +329,11 @@ h1 {
   }
 
   .home-header {
-    margin-bottom: 1.25rem;
-  }
-
-  .stats-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--grid-gap);
-  }
-
-  .stat-card {
-    padding: var(--card-padding);
+    margin-bottom: 1.5rem;
   }
 
   .stat-value {
-    font-size: 1.5rem;
-  }
-
-  .btn-primary,
-  .btn-secondary {
-    padding: 0.75rem 1.5rem;
-    font-size: 1rem;
-  }
-
-  .link-card {
-    padding: var(--card-padding);
+    font-size: 1.9rem;
   }
 }
 </style>

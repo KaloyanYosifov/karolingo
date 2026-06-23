@@ -158,9 +158,10 @@ function isWrong(word: Word) {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+  font-family: var(--font-display);
   font-size: 0.9rem;
-  color: #666;
-  font-weight: 500;
+  color: var(--color-text-muted);
+  font-weight: 600;
 }
 
 .columns {
@@ -170,52 +171,58 @@ function isWrong(word: Word) {
 }
 
 .column-label {
+  font-family: var(--font-display);
   font-size: 0.8rem;
-  font-weight: 600;
-  color: #888;
+  font-weight: 700;
+  color: var(--color-text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 0.5rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.6rem;
 }
 
 .match-tile {
   display: block;
   width: 100%;
-  padding: 0.75rem 1rem;
-  margin-bottom: 0.5rem;
-  background: #fff;
-  border: 2px solid #d0d7de;
-  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.6rem;
+  background: var(--paper);
+  border: var(--border-w) solid var(--ink);
   cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: 0.95rem;
-  font-family: inherit;
   text-align: center;
-  transition: all 0.15s;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    background 0.12s ease,
+    color 0.12s ease;
   min-height: 44px;
 }
 
 .match-tile:hover:not(:disabled) {
-  border-color: #4361ee;
-  background: #f0f3ff;
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-offset-sm);
 }
 
 .match-tile.selected {
-  border-color: #4361ee;
-  background: #4361ee;
-  color: white;
+  background: var(--color-primary);
+  color: var(--paper);
 }
 
 .match-tile.matched {
-  border-color: #34d399;
-  background: #d1fae5;
-  color: #065f46;
-  opacity: 0.7;
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--paper);
+  opacity: 0.65;
   cursor: default;
+  box-shadow: none;
+  transform: none;
 }
 
 .match-tile.wrong {
-  border-color: #f87171;
-  background: #fee2e2;
+  background: var(--red);
+  color: var(--paper);
   animation: shake 0.4s ease;
 }
 
@@ -232,7 +239,7 @@ function isWrong(word: Word) {
   align-items: center;
   justify-content: center;
   background: rgba(255, 255, 255, 0.9);
-  border-radius: 12px;
+  border-radius: 0;
   z-index: 10;
 }
 

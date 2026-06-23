@@ -23,12 +23,10 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell,
-    sans-serif;
+  font-family: var(--font-body, 'Hanken Grotesk', sans-serif);
   font-size: 1rem;
   line-height: 1.5;
-  color: #1a1a2e;
-  background-color: #f8f9fa;
+  color: var(--color-text, #16140f);
   min-height: 100dvh;
   overflow-wrap: break-word;
   word-wrap: break-word;
@@ -54,7 +52,7 @@ h2 {
 }
 
 a {
-  color: #4361ee;
+  color: var(--color-primary, #1452cc);
   text-decoration: none;
 }
 
