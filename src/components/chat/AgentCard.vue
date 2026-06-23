@@ -104,7 +104,7 @@ const emit = defineEmits<{
   top: -2px;
   width: 10px;
   height: 10px;
-  background: var(--color-primary);
+  background: var(--color-action);
   border-radius: 50%;
   border: 2px solid white;
 }

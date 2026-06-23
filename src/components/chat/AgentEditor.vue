@@ -203,7 +203,7 @@ function save() {
 
 .btn-save {
   padding: 0.55rem 1.5rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;

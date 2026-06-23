@@ -225,7 +225,7 @@ function clearAllData() {
 
 .btn-create {
   padding: 0.45rem 0.9rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;

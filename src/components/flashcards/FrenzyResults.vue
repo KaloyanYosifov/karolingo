@@ -205,7 +205,7 @@ function dismissMistake(cardId: string) {
 .btn-done {
   width: 100%;
   padding: 0.85rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;

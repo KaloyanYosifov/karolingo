@@ -142,7 +142,7 @@ function addCard() {
 
 .btn-save {
   padding: 0.65rem 1.5rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;

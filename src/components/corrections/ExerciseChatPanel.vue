@@ -195,7 +195,7 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 .msg-user {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
   align-self: flex-end;
   border-bottom-right-radius: 2px;
@@ -246,7 +246,7 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 .send-btn {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
   border: none;
   border-radius: 0;
@@ -266,7 +266,7 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 .send-btn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--color-action-hover);
 }
 
 @media (max-width: 480px) {

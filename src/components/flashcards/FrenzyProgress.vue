@@ -97,7 +97,7 @@ watch(
 
 .progress-fill {
   height: 100%;
-  background: var(--color-primary);
+  background: var(--color-action);
   border-radius: 0;
   transition: width 0.3s ease;
 }

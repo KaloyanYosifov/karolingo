@@ -251,7 +251,7 @@ function addAllPhrases() {
 
 .btn-extract {
   padding: 0.7rem 2rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;

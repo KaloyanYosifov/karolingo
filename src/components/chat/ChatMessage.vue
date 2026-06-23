@@ -178,7 +178,7 @@ function onApplyAll() {
 }
 
 .message-user .message-bubble {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
   border-bottom-right-radius: 4px;
 }
@@ -233,7 +233,7 @@ function onApplyAll() {
 
 .apply-all-btn {
   margin-top: 0.4rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
   border: none;
   border-radius: 0;
@@ -244,7 +244,7 @@ function onApplyAll() {
 }
 
 .apply-all-btn:hover {
-  background: var(--color-primary-dark);
+  background: var(--color-action-hover);
 }
 
 .corrections-loading {

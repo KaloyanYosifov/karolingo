@@ -117,7 +117,7 @@ const wrapStyle = computed(() =>
 }
 
 .send-btn {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
   border: none;
   border-radius: 0;
@@ -133,7 +133,7 @@ const wrapStyle = computed(() =>
 }
 
 .send-btn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--color-action-hover);
 }
 
 .send-btn:disabled {

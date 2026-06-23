@@ -113,12 +113,12 @@ const emit = defineEmits<{
 }
 
 .apply-btn {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
 }
 
 .apply-btn:hover {
-  background: var(--color-primary-dark);
+  background: var(--color-action-hover);
 }
 
 @media (max-width: 480px) {

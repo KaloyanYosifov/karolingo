@@ -241,13 +241,13 @@ function newSession() {
 }
 
 .btn-primary {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
   border: none;
 }
 
 .btn-primary:hover {
-  background: var(--color-primary-dark);
+  background: var(--color-action-hover);
 }
 
 .btn-secondary {

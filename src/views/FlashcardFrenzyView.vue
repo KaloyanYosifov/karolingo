@@ -433,7 +433,7 @@ function exitFrenzy() {
 }
 
 .due-badge {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border-radius: 0;
   padding: 0.15rem 0.5rem;
@@ -473,7 +473,7 @@ function exitFrenzy() {
 .btn-start {
   width: 100%;
   padding: 0.85rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;

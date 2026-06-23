@@ -260,7 +260,7 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 }
 
 .add-deck-btn {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
   border: none;
   border-radius: 0;
@@ -271,7 +271,7 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 }
 
 .add-deck-btn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--color-action-hover);
 }
 
 .add-deck-btn.added {

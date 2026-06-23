@@ -79,7 +79,7 @@ function startFrenzy(deckId: string) {
 
 .btn-create {
   padding: 0.5rem 1rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;
@@ -108,8 +108,9 @@ function startFrenzy(deckId: string) {
 }
 
 .deck-card:hover {
-  border-color: var(--color-primary);
-  box-shadow: 0 2px 8px rgba(20, 82, 204, 0.1);
+  border-color: var(--ink);
+  box-shadow: var(--shadow-offset-sm);
+  transform: translate(-2px, -2px);
 }
 
 .deck-info {
@@ -135,24 +136,26 @@ function startFrenzy(deckId: string) {
 }
 
 .due-badge {
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--ink);
   border-radius: 0;
   padding: 0.2rem 0.6rem;
+  font-family: var(--font-display);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .btn-frenzy {
-  padding: 0.3rem 0.7rem;
-  background: #f59e0b;
-  color: #fff;
-  border: none;
+  padding: 0.35rem 0.8rem;
+  background: var(--yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
   border-radius: 0;
+  font-family: var(--font-display);
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
-  font-family: inherit;
   transition: opacity 0.15s;
   min-height: 32px;
 }

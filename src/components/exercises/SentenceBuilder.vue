@@ -465,13 +465,13 @@ defineExpose({ reset })
 }
 
 .btn-submit {
-  background: var(--color-primary);
+  background: var(--color-action);
   color: white;
   border: none;
 }
 
 .btn-submit:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--color-action-hover);
 }
 
 .btn-submit:disabled {

@@ -125,7 +125,7 @@ function onReview(quality: number) {
 
 .progress-fill {
   height: 100%;
-  background: var(--color-primary);
+  background: var(--color-action);
   border-radius: 0;
   transition: width 0.3s ease;
 }
@@ -173,7 +173,7 @@ function onReview(quality: number) {
 
 .btn-primary {
   padding: 0.7rem 1.75rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;

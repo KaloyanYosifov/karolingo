@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
 
 .timer-fill {
   height: 100%;
-  background: var(--color-primary);
+  background: var(--color-action);
   border-radius: 0;
   animation: countdown linear forwards;
   transform-origin: left;
@@ -246,7 +246,7 @@ onBeforeUnmount(() => {
 
 .btn-submit {
   padding: 0.85rem 1.5rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: #fff;
   border: none;
   border-radius: 0;

@@ -330,7 +330,7 @@ function getTypeBadge(type: string): string {
 .btn-next,
 .btn-primary {
   padding: 0.7rem 1.9rem;
-  background: var(--color-primary);
+  background: var(--color-action);
   color: var(--paper);
   border: var(--border-w) solid var(--ink);
   box-shadow: var(--shadow-offset-sm);

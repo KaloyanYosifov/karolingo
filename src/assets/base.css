@@ -29,6 +29,10 @@
   --color-primary-dark: var(--blue-dark);
   --color-primary-soft: #dde6fb;
 
+  /* default fill for primary actions — ink, so blue stays a reserved accent */
+  --color-action: var(--ink);
+  --color-action-hover: #000;
+
   --color-background: var(--paper);
   --color-background-soft: var(--paper-soft);
   --color-background-mute: var(--paper-mute);
@@ -84,6 +88,8 @@
 body {
   min-height: 100dvh;
   color: var(--color-text);
+  /* native controls (range sliders, checkboxes) follow the ink, not browser blue */
+  accent-color: var(--ink);
   background-color: var(--color-background);
   /* faint constructivist dot grid */
   background-image: radial-gradient(var(--ink) 0.75px, transparent 0.75px);
