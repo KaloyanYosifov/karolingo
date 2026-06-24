@@ -5,6 +5,7 @@ import { createRouter, createMemoryHistory } from 'vue-router'
 import HomeView from '@/views/HomeView.vue'
 import { useExerciseStore } from '@/stores/exercise'
 import { useFlashcardStore } from '@/stores/flashcard'
+import { useSpeakingStore } from '@/stores/speaking'
 import type { SessionSummary } from '@/types'
 
 vi.mock('@/services/api')
@@ -21,6 +22,7 @@ function makeRouter() {
       { path: '/flashcards', component: stub },
       { path: '/phrases', component: stub },
       { path: '/import', component: stub },
+      { path: '/speaking', component: stub },
     ],
   })
 }
@@ -41,7 +43,7 @@ describe('HomeView', () => {
 
   it('shows placeholders when there is no history', () => {
     const wrapper = mount(HomeView, { global: { plugins: [makeRouter()] } })
-    expect(wrapper.text()).toContain('Exercises Completed')
+    expect(wrapper.text()).toContain('Exercises')
     // accuracy renders as the em-dash placeholder
     expect(wrapper.text()).toContain('—')
   })
@@ -69,7 +71,7 @@ describe('HomeView', () => {
 
     const wrapper = mount(HomeView, { global: { plugins: [makeRouter()] } })
     expect(wrapper.text()).toContain('Needs Review')
-    expect(wrapper.text()).toContain('Flashcards Due')
+    expect(wrapper.text()).toContain('Cards Due')
     // due card label changes when there are due cards
     expect(wrapper.text()).toContain('Review 1 Due Cards')
   })
@@ -82,6 +84,27 @@ describe('HomeView', () => {
     await wrapper.find('.btn-primary').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/exercises')
+  })
+
+  it('shows a Speaking entry with the due count and navigates to it', async () => {
+    const speaking = useSpeakingStore()
+    speaking.mastery.set('s-1', {
+      itemId: 's-1',
+      interval: 1,
+      repetition: 1,
+      efactor: 2.5,
+      dueDate: new Date(Date.now() - 86_400_000).toISOString(),
+      lastScore: 30,
+    })
+    const router = makeRouter()
+    router.push('/')
+    await router.isReady()
+    const wrapper = mount(HomeView, { global: { plugins: [router] } })
+    expect(wrapper.text()).toContain('Speaking · 1 due')
+    const link = wrapper.findAll('.link-card').find((l) => l.text().includes('Speaking'))
+    await link!.trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/speaking')
   })
 
   it('navigates via the quick-access links', async () => {

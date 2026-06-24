@@ -1,3 +1,5 @@
+import type { PronounceResponse } from '@/types'
+
 // All requests go through the Vite dev proxy (see vite.config.ts) to the Bun server.
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -50,4 +52,16 @@ export async function apiTranscribe(blob: Blob, language?: string): Promise<stri
   }
   const data = (await res.json()) as { text: string }
   return data.text
+}
+
+export async function apiPronounce(blob: Blob, language = 'de'): Promise<PronounceResponse> {
+  const form = new FormData()
+  form.append('audio', blob, 'recording.webm')
+  form.append('language', language)
+  const res = await fetch('/api/pronounce', { method: 'POST', body: form })
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { error?: string }
+    throw new Error(err.error ?? `Transcription failed: ${res.status}`)
+  }
+  return (await res.json()) as PronounceResponse
 }

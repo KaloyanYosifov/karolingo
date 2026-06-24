@@ -65,6 +65,25 @@ describe('SM-2 algorithm', () => {
   })
 })
 
+describe('SM-2 on a generalized SR record', () => {
+  it('operates on a minimal record and preserves extra fields', () => {
+    const record = {
+      itemId: 's-1',
+      interval: 1,
+      repetition: 1,
+      efactor: 2.5,
+      dueDate: new Date().toISOString(),
+      lastScore: 40,
+    }
+    const result = sm2(record, 4)
+    expect(result.interval).toBe(6)
+    expect(result.repetition).toBe(2)
+    // non-SR fields survive the update
+    expect(result.itemId).toBe('s-1')
+    expect(result.lastScore).toBe(40)
+  })
+})
+
 describe('isDue', () => {
   it('returns true for card with dueDate in the past', () => {
     const card = makeCard({ dueDate: new Date(Date.now() - 86400000).toISOString() })

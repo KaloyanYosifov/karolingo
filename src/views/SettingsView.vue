@@ -94,6 +94,22 @@ function clearAllData() {
     </section>
 
     <section class="settings-section">
+      <h2>Speaking Settings</h2>
+      <div class="setting-row toggle-row">
+        <label for="pron-tips">Pronunciation coaching tips</label>
+        <input
+          id="pron-tips"
+          type="checkbox"
+          :checked="settingsStore.pronunciationTipsEnabled"
+          @change="settingsStore.togglePronunciationTips()"
+        />
+      </div>
+      <p class="setting-note">
+        After each spoken line, show a short AI tip about which sounds to work on.
+      </p>
+    </section>
+
+    <section class="settings-section">
       <div class="section-header">
         <h2>AI Agents</h2>
         <button
@@ -193,6 +209,19 @@ function clearAllData() {
 .setting-row label {
   font-size: 0.9rem;
   color: #555;
+}
+
+.toggle-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 300px;
+}
+
+.setting-note {
+  font-size: 0.8rem;
+  color: #888;
+  margin: 0;
 }
 
 .setting-row input[type="range"] {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
 import { apiTranscribe } from '@/services/api'
+import { useAudioRecorder } from '@/composables/useAudioRecorder'
 
 const props = defineProps<{ disabled?: boolean }>()
 
@@ -9,15 +10,28 @@ const emit = defineEmits<{
   'error': [message: string]
 }>()
 
-type VoiceState = 'idle' | 'recording' | 'transcribing'
-const state = ref<VoiceState>('idle')
-const elapsed = ref(0)
+const transcribing = ref(false)
 
-let mediaRecorder: MediaRecorder | null = null
-let audioChunks: Blob[] = []
-let stream: MediaStream | null = null
-let elapsedInterval: ReturnType<typeof setInterval> | null = null
-let autoStopTimeout: ReturnType<typeof setTimeout> | null = null
+const recorder = useAudioRecorder({
+  onError: (message) => emit('error', message),
+  onStop: async (blob) => {
+    transcribing.value = true
+    try {
+      const text = await apiTranscribe(blob, 'de')
+      emit('transcript-ready', text)
+    } catch {
+      emit('error', 'Could not transcribe audio. Please try again.')
+    } finally {
+      transcribing.value = false
+    }
+  },
+})
+
+const elapsedFormatted = recorder.elapsedFormatted
+
+const state = computed<'idle' | 'recording' | 'transcribing'>(() =>
+  transcribing.value ? 'transcribing' : recorder.isRecording.value ? 'recording' : 'idle',
+)
 
 const ariaLabel = computed(() => {
   if (state.value === 'recording') return 'Stop recording'
@@ -25,81 +39,14 @@ const ariaLabel = computed(() => {
   return 'Start recording'
 })
 
-const elapsedFormatted = computed(() => {
-  const m = Math.floor(elapsed.value / 60)
-  const s = String(elapsed.value % 60).padStart(2, '0')
-  return `${m}:${s}`
-})
-
-function clearTimers() {
-  if (elapsedInterval) { clearInterval(elapsedInterval); elapsedInterval = null }
-  if (autoStopTimeout) { clearTimeout(autoStopTimeout); autoStopTimeout = null }
-}
-
-function releaseStream() {
-  stream?.getTracks().forEach((t) => t.stop())
-  stream = null
-}
-
-async function startRecording() {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-  } catch {
-    emit('error', 'Microphone access is required. Please allow microphone access in your browser.')
-    return
-  }
-
-  audioChunks = []
-  mediaRecorder = new MediaRecorder(stream)
-
-  mediaRecorder.ondataavailable = (e) => {
-    if (e.data.size > 0) audioChunks.push(e.data)
-  }
-
-  mediaRecorder.onstop = async () => {
-    state.value = 'transcribing'
-    const mimeType = mediaRecorder?.mimeType || 'audio/webm'
-    const blob = new Blob(audioChunks, { type: mimeType })
-    audioChunks = []
-    mediaRecorder = null
-    try {
-      const text = await apiTranscribe(blob, 'de')
-      emit('transcript-ready', text)
-    } catch {
-      emit('error', 'Could not transcribe audio. Please try again.')
-    } finally {
-      state.value = 'idle'
-    }
-  }
-
-  state.value = 'recording'
-  elapsed.value = 0
-  elapsedInterval = setInterval(() => elapsed.value++, 1000)
-  autoStopTimeout = setTimeout(() => stopRecording(), 60_000)
-
-  mediaRecorder.start()
-}
-
-function stopRecording() {
-  clearTimers()
-  mediaRecorder?.stop()
-  releaseStream()
-}
-
 async function handleClick() {
   if (props.disabled || state.value === 'transcribing') return
   if (state.value === 'idle') {
-    await startRecording()
+    await recorder.start()
   } else {
-    stopRecording()
+    recorder.stop()
   }
 }
-
-onUnmounted(() => {
-  clearTimers()
-  if (mediaRecorder?.state === 'recording') mediaRecorder.stop()
-  releaseStream()
-})
 </script>
 
 <template>

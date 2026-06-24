@@ -10,6 +10,7 @@ export const useSettingsStore = defineStore(
     const reviewRatio = ref<number>(0.3)
     const preferredCategories = ref<string[]>([])
     const correctionsEnabled = ref<boolean>(true)
+    const pronunciationTipsEnabled = ref<boolean>(true)
 
     async function loadFromApi() {
       try {
@@ -18,6 +19,7 @@ export const useSettingsStore = defineStore(
         reviewRatio.value = data.reviewRatio ?? reviewRatio.value
         preferredCategories.value = data.preferredCategories ?? preferredCategories.value
         correctionsEnabled.value = data.correctionsEnabled ?? correctionsEnabled.value
+        pronunciationTipsEnabled.value = data.pronunciationTipsEnabled ?? pronunciationTipsEnabled.value
       } catch {
         // API not available — fall back to persisted state
       }
@@ -43,6 +45,15 @@ export const useSettingsStore = defineStore(
       apiPersist('/api/settings', { correctionsEnabled: correctionsEnabled.value }, 'PUT')
     }
 
+    function togglePronunciationTips() {
+      pronunciationTipsEnabled.value = !pronunciationTipsEnabled.value
+      apiPersist(
+        '/api/settings',
+        { pronunciationTipsEnabled: pronunciationTipsEnabled.value },
+        'PUT',
+      )
+    }
+
     // Hydrate from API on store init
     void loadFromApi()
 
@@ -51,8 +62,10 @@ export const useSettingsStore = defineStore(
       reviewRatio,
       preferredCategories,
       correctionsEnabled,
+      pronunciationTipsEnabled,
       updateSettings,
       toggleCorrections,
+      togglePronunciationTips,
       loadFromApi,
     }
   },

@@ -3,10 +3,14 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useExerciseStore } from '@/stores/exercise'
 import { useFlashcardStore } from '@/stores/flashcard'
+import { useSpeakingStore } from '@/stores/speaking'
 
 const router = useRouter()
 const exerciseStore = useExerciseStore()
 const flashcardStore = useFlashcardStore()
+const speakingStore = useSpeakingStore()
+
+const speakingDue = computed(() => speakingStore.dueCount)
 
 const totalCompleted = computed(() => exerciseStore.sessionHistory.reduce((sum, s) => sum + s.total, 0))
 const overallAccuracy = computed(() => {
@@ -78,6 +82,10 @@ function startPractice() {
         <button class="link-card" @click="router.push('/phrases')">
           <span class="link-badge badge-yellow">💡</span>
           <span>Browse Phrases</span>
+        </button>
+        <button class="link-card" @click="router.push('/speaking')">
+          <span class="link-badge badge-red">🗣️</span>
+          <span>{{ speakingDue > 0 ? `Speaking · ${speakingDue} due` : 'Speaking Practice' }}</span>
         </button>
         <button class="link-card" @click="router.push('/import')">
           <span class="link-badge badge-blue">📥</span>

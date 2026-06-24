@@ -201,3 +201,74 @@ export interface CardSelectionOptions {
   cards: Map<string, Flashcard>
   maxCards: number
 }
+
+// --- Speaking trainer ---
+
+/** A minimal spaced-repetition record; `Flashcard` and `PronunciationMastery` both satisfy it. */
+export interface SRRecord {
+  interval: number
+  repetition: number
+  efactor: number
+  dueDate: string
+}
+
+/** One word as recognized by the transcription model. */
+export interface PronounceWord {
+  word: string
+  start: number
+  end: number
+  probability: number
+}
+
+/** Server response for /api/pronounce — `words` is empty when word-level data is unavailable. */
+export interface PronounceResponse {
+  text: string
+  words: PronounceWord[]
+  segments: { avgLogprob: number; noSpeechProb: number }[]
+}
+
+export type WordStatus = 'good' | 'shaky' | 'missed' | 'wrong'
+
+export interface ScoredWord {
+  target: string
+  status: WordStatus
+  spoken?: string
+  probability?: number
+}
+
+export interface PronunciationResult {
+  itemId: string
+  target: string
+  transcript: string
+  perWord: ScoredWord[]
+  intelligibility: number
+  clarity: number
+  overall: number
+  quality: number
+  troubleWords: string[]
+  attemptedAt: string
+}
+
+export type SpeakingSource = 'sentence' | 'phrase'
+
+export interface SpeakingItem {
+  id: string
+  german: string
+  english?: string
+  source: SpeakingSource
+}
+
+export interface SpeakingSession {
+  id: string
+  items: SpeakingItem[]
+  currentIndex: number
+  results: PronunciationResult[]
+  status: 'active' | 'completed' | 'abandoned'
+  startedAt: string
+  completedAt: string | null
+}
+
+export interface PronunciationMastery extends SRRecord {
+  itemId: string
+  lastScore: number
+}

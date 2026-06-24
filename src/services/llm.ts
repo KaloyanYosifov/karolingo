@@ -226,7 +226,7 @@ export function explainSelection(text: string, context?: string): AsyncIterable<
 }
 
 /** Collect a short non-streamed answer, with the empty-think prefill so no reasoning leaks. */
-async function completeShort(
+export async function completeShort(
   system: string,
   user: string,
   maxTokens: number,
@@ -265,6 +265,23 @@ export async function exampleSentence(text: string, context?: string): Promise<s
     120,
   )
   return out.split('\n')[0]?.trim() ?? ''
+}
+
+/**
+ * One short, encouraging coaching tip about likely pronunciation issues, based on the
+ * text diff between the target line and what the speech model heard. Text-only — the
+ * model reasons over the transcript, not the audio.
+ */
+export async function pronunciationTip(
+  target: string,
+  transcript: string,
+  troubleWords: string[],
+): Promise<string> {
+  const system = `You are a friendly German pronunciation coach for a B1 learner. You are given a target German sentence, what a speech recogniser heard the learner say, and the words that were unclear. In ONE short, encouraging sentence (max 25 words), name the specific German sound(s) likely worth practising (e.g. ü, ö, ch, r, sch, the difference between long and short vowels). Plain text only — no preamble, no lists.`
+  const user = `Target: "${target}"
+Heard: "${transcript}"
+Unclear words: ${troubleWords.length ? troubleWords.join(', ') : 'none'}`
+  return completeShort(system, user, 80)
 }
 
 export async function analyzeCorrections(

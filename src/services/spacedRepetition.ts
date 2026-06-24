@@ -1,6 +1,6 @@
-import type { Flashcard } from '@/types'
+import type { SRRecord } from '@/types'
 
-export function sm2(card: Flashcard, quality: number): Flashcard {
+export function sm2<T extends SRRecord>(card: T, quality: number): T {
   let { interval, repetition, efactor } = card
 
   if (quality >= 3) {
@@ -30,6 +30,6 @@ export function dueCutoffMs(): number {
   return today.getTime()
 }
 
-export function isDue(card: Flashcard): boolean {
+export function isDue(card: Pick<SRRecord, 'dueDate'>): boolean {
   return new Date(card.dueDate).getTime() <= dueCutoffMs()
 }

@@ -12,6 +12,7 @@ import { handleMistakes } from './routes/mistakes'
 import { handleSettings } from './routes/settings'
 import { handleExercise } from './routes/exercise'
 import { handleTranscribe } from './routes/transcribe'
+import { handlePronounce } from './routes/pronounce'
 import './db/index' // initialise DB + schema
 import { seedDatabase } from './db/seed'
 
@@ -39,6 +40,7 @@ const routes: Route[] = [
   { path: '/api/settings', handler: handleSettings },
   { path: '/api/exercise', handler: handleExercise },
   { path: '/api/transcribe', exact: true, method: 'POST', handler: handleTranscribe, skipBodyLimit: true },
+  { path: '/api/pronounce', exact: true, method: 'POST', handler: handlePronounce, skipBodyLimit: true },
 ]
 
 function matchRoute(path: string, method: string): Route | undefined {
