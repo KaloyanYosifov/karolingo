@@ -36,4 +36,18 @@ describe('pronunciationTip', () => {
     expect(userMsg).toContain('Ich hatte gern')
     expect(userMsg).toContain('hätte')
   })
+
+  it('strips a leaked <think> block from the tip', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<(...args: any[]) => any>().mockResolvedValue({
+        ok: true,
+        status: 200,
+        body: sseStream('<think> </think> Focus on the rounded ü sound.'),
+      }),
+    )
+    const tip = await pronunciationTip('Ihre', 'Ire', ['Ihre'])
+    expect(tip).toBe('Focus on the rounded ü sound.')
+    expect(tip).not.toContain('<think>')
+  })
 })

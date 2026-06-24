@@ -47,3 +47,8 @@ __screenshots__/
 *.db-shm
 *.db-wal
 .gitnexus
+
+# Dev HTTPS certs (e.g. tailscale cert output)
+*.crt
+*.key
+*.pem

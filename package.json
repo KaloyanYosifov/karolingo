@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:https": "[ -f dev.crt ] && [ -f dev.key ] || npm run cert:dev; DEV_HTTPS_CERT=./dev.crt DEV_HTTPS_KEY=./dev.key vite",
+    "cert:dev": "openssl req -x509 -newkey rsa:2048 -nodes -days 825 -keyout dev.key -out dev.crt -subj '/CN=duolingo-dev' -addext 'subjectAltName=IP:100.64.0.2,IP:127.0.0.1,DNS:localhost'",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "test:unit": "vitest",

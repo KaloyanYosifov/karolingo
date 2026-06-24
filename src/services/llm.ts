@@ -281,7 +281,12 @@ export async function pronunciationTip(
   const user = `Target: "${target}"
 Heard: "${transcript}"
 Unclear words: ${troubleWords.length ? troubleWords.join(', ') : 'none'}`
-  return completeShort(system, user, 80)
+  const raw = await completeShort(system, user, 80)
+  // Strip any <think>…</think> block the model echoes from the prefill.
+  return raw
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/<\/?think>/gi, '')
+    .trim()
 }
 
 export async function analyzeCorrections(
