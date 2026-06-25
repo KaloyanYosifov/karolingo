@@ -13,7 +13,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm a green baseline before changes: run `bun run test:unit` and `bun run type-check`; note any pre-existing failures so they aren't attributed to this feature.
+- [X] T001 Confirm a green baseline before changes: run `bun run test:unit` and `bun run type-check`; note any pre-existing failures so they aren't attributed to this feature.
 
 ---
 
@@ -21,11 +21,11 @@
 
 **Purpose**: Extract the shared attempt orchestration and add the route. The new view (all user stories) depends on these. `SpeakingView` behavior must not change.
 
-- [ ] T002 [P] Write failing unit tests for the composable in `tests/unit/composables/usePronunciationAttempt.test.ts`: happy path (`score(target, blob, itemId)` sets `result` with `itemId`/`attemptedAt`, `processing` toggles), error path (rejected `apiPronounce` → `errorMsg` set, `result` null), and `reset()` clears `result`/`tip`/`errorMsg`. Mock `@/services/api` `apiPronounce`, `@/services/llm` `judgeSynonyms`/`pronunciationTip`, and the settings store.
-- [ ] T003 Create `src/composables/usePronunciationAttempt.ts` by extracting the record→score→synonym→tip orchestration from `src/views/SpeakingView.vue` verbatim (state: `processing`, `errorMsg`, `result`, `tip`; methods: `score(target, blob, itemId?)`, `reset()`; keep `acceptSynonyms` 8s time-box + fallback and `maybeFetchTip` settings gating). Make T002 pass.
-- [ ] T004 Refactor `src/views/SpeakingView.vue` to consume `usePronunciationAttempt`, removing the now-duplicated inline orchestration and any orphaned imports it created. No behavior change.
-- [ ] T005 Run `tests/unit/views/SpeakingView.test.ts` (and `tests/unit/components/speaking/*`) and confirm they still pass unchanged (regression gate for the extraction).
-- [ ] T006 Add the route in `src/router/index.ts`: `path: '/flashcards/:deckId/speak'`, `name: 'flashcard-speak'`, lazy-loaded `FlashcardSpeakView.vue`, declared after the static `/flashcards/frenzy` route and the `:deckId` review route is unaffected.
+- [X] T002 [P] Write failing unit tests for the composable in `tests/unit/composables/usePronunciationAttempt.test.ts`: happy path (`score(target, blob, itemId)` sets `result` with `itemId`/`attemptedAt`, `processing` toggles), error path (rejected `apiPronounce` → `errorMsg` set, `result` null), and `reset()` clears `result`/`tip`/`errorMsg`. Mock `@/services/api` `apiPronounce`, `@/services/llm` `judgeSynonyms`/`pronunciationTip`, and the settings store.
+- [X] T003 Create `src/composables/usePronunciationAttempt.ts` by extracting the record→score→synonym→tip orchestration from `src/views/SpeakingView.vue` verbatim (state: `processing`, `errorMsg`, `result`, `tip`; methods: `score(target, blob, itemId?)`, `reset()`; keep `acceptSynonyms` 8s time-box + fallback and `maybeFetchTip` settings gating). Make T002 pass.
+- [X] T004 Refactor `src/views/SpeakingView.vue` to consume `usePronunciationAttempt`, removing the now-duplicated inline orchestration and any orphaned imports it created. No behavior change.
+- [X] T005 Run `tests/unit/views/SpeakingView.test.ts` (and `tests/unit/components/speaking/*`) and confirm they still pass unchanged (regression gate for the extraction).
+- [X] T006 Add the route in `src/router/index.ts`: `path: '/flashcards/:deckId/speak'`, `name: 'flashcard-speak'`, lazy-loaded `FlashcardSpeakView.vue`, declared after the static `/flashcards/frenzy` route and the `:deckId` review route is unaffected.
 
 **Checkpoint**: composable exists and is unit-tested; SpeakingView green; route registered.
 
@@ -39,14 +39,14 @@
 
 ### Tests (write first, must fail)
 
-- [ ] T007 [P] [US1] Write failing component tests in `tests/unit/views/FlashcardSpeakView.test.ts` covering contract IDs: C1 queue built from `getDueCards` sorted most-overdue→lowest-efactor and first card shown in recall (German hidden); C2 record triggers `usePronunciationAttempt.score(card.front, blob, card.id)` and mic is `busy` while processing; C3 `result` set → `PronunciationFeedback` rendered with German revealed; C4 **Next** calls `flashcardStore.reviewCard(card.id, result.quality)` exactly once and advances; C5 **Try again** does NOT call `reviewCard` and re-shows the card; C6 last card + Next → `SpeakingResults` with accumulated results; C7 deck with 0 due cards → empty screen and `reviewCard` never called; C9 phrase card with multi-line `back` shows first line only. Mock the composable and `flashcardStore`.
-- [ ] T008 [P] [US1] Extend `tests/unit/components/flashcards/DeckList.test.ts` for the Speak entry: D1 enabled when due>0, D2 disabled when due==0, D3 click pushes route `flashcard-speak` with the deck id.
+- [X] T007 [P] [US1] Write failing component tests in `tests/unit/views/FlashcardSpeakView.test.ts` covering contract IDs: C1 queue built from `getDueCards` sorted most-overdue→lowest-efactor and first card shown in recall (German hidden); C2 record triggers `usePronunciationAttempt.score(card.front, blob, card.id)` and mic is `busy` while processing; C3 `result` set → `PronunciationFeedback` rendered with German revealed; C4 **Next** calls `flashcardStore.reviewCard(card.id, result.quality)` exactly once and advances; C5 **Try again** does NOT call `reviewCard` and re-shows the card; C6 last card + Next → `SpeakingResults` with accumulated results; C7 deck with 0 due cards → empty screen and `reviewCard` never called; C9 phrase card with multi-line `back` shows first line only. Mock the composable and `flashcardStore`.
+- [X] T008 [P] [US1] Extend `tests/unit/components/flashcards/DeckList.test.ts` for the Speak entry: D1 enabled when due>0, D2 disabled when due==0, D3 click pushes route `flashcard-speak` with the deck id.
 
 ### Implementation
 
-- [ ] T009 [US1] Create `src/views/FlashcardSpeakView.vue`: read `deckId` param; on mount build the queue (`getDueCards` sorted overdue-desc then efactor-asc); render `SpeakingCard` `mode="recall"` with `{ id: card.id, german: card.front, english: cardPrompt(card) }`; on `record` call `score(card.front, blob, card.id)`; while `result` set render `PronunciationFeedback` (tip from composable); **Next** → `reviewCard(card.id, result.quality)` + push result + advance; **Try again** → `reset()` (no write); end → `SpeakingResults`; empty queue → empty state; exit → `/flashcards`. Include a `cardPrompt(card)` helper returning the first non-empty trimmed line of `card.back`. Mirror `FlashcardReviewView`'s header/progress/exit shell.
-- [ ] T010 [US1] Add a **Speak** button + handler to `src/components/flashcards/DeckList.vue` next to the Frenzy button, disabled when `dueCounts.get(deck.id) === 0`, pushing `{ name: 'flashcard-speak', params: { deckId } }` (mirror `startFrenzy`, `@click.stop`).
-- [ ] T011 [US1] Run `bun run test:unit` and make T007 + T008 pass; fix the view/DeckList until green.
+- [X] T009 [US1] Create `src/views/FlashcardSpeakView.vue`: read `deckId` param; on mount build the queue (`getDueCards` sorted overdue-desc then efactor-asc); render `SpeakingCard` `mode="recall"` with `{ id: card.id, german: card.front, english: cardPrompt(card) }`; on `record` call `score(card.front, blob, card.id)`; while `result` set render `PronunciationFeedback` (tip from composable); **Next** → `reviewCard(card.id, result.quality)` + push result + advance; **Try again** → `reset()` (no write); end → `SpeakingResults`; empty queue → empty state; exit → `/flashcards`. Include a `cardPrompt(card)` helper returning the first non-empty trimmed line of `card.back`. Mirror `FlashcardReviewView`'s header/progress/exit shell.
+- [X] T010 [US1] Add a **Speak** button + handler to `src/components/flashcards/DeckList.vue` next to the Frenzy button, disabled when `dueCounts.get(deck.id) === 0`, pushing `{ name: 'flashcard-speak', params: { deckId } }` (mirror `startFrenzy`, `@click.stop`).
+- [X] T011 [US1] Run `bun run test:unit` and make T007 + T008 pass; fix the view/DeckList until green.
 
 **Checkpoint**: MVP usable — a deck can be reviewed by speaking, with auto-grading and a summary.
 
@@ -60,12 +60,12 @@
 
 ### Tests (write first, must fail)
 
-- [ ] T012 [P] [US2] Add failing tests to `tests/unit/composables/usePronunciationAttempt.test.ts`: when `scoreAttempt` yields a `wrong` substitution and `judgeSynonyms` accepts it, `result.perWord` upgrades that word to `variant` and `overall`/`quality` are recomputed (via `applySynonyms`); when `judgeSynonyms` exceeds the 8s box, the fallback yields no upgrades and `result` is still set (no throw).
-- [ ] T013 [P] [US2] Add an assertion to `tests/unit/views/FlashcardSpeakView.test.ts` that a result containing a `variant` word renders through `PronunciationFeedback` (variant not shown as wrong).
+- [X] T012 [P] [US2] Add failing tests to `tests/unit/composables/usePronunciationAttempt.test.ts`: when `scoreAttempt` yields a `wrong` substitution and `judgeSynonyms` accepts it, `result.perWord` upgrades that word to `variant` and `overall`/`quality` are recomputed (via `applySynonyms`); when `judgeSynonyms` exceeds the 8s box, the fallback yields no upgrades and `result` is still set (no throw).
+- [X] T013 [P] [US2] Add an assertion to `tests/unit/views/FlashcardSpeakView.test.ts` that a result containing a `variant` word renders through `PronunciationFeedback` (variant not shown as wrong).
 
 ### Implementation
 
-- [ ] T014 [US2] Verify the extracted composable's `acceptSynonyms` path satisfies T012 (it should, being extracted verbatim); adjust the composable only if a test reveals a gap. Make T012 + T013 pass.
+- [X] T014 [US2] Verify the extracted composable's `acceptSynonyms` path satisfies T012 (it should, being extracted verbatim); adjust the composable only if a test reveals a gap. Make T012 + T013 pass.
 
 **Checkpoint**: synonyms accepted and fairly graded; feedback resilient to slow assistance.
 
@@ -79,12 +79,12 @@
 
 ### Tests (write first, must fail)
 
-- [ ] T015 [P] [US3] Add failing tests to `tests/unit/composables/usePronunciationAttempt.test.ts`: `tip` is fetched (via `pronunciationTip`) only when `settings.pronunciationTipsEnabled` is true AND `result.troubleWords.length > 0`; it stays `''` when tips are disabled or there are no trouble words; a stale result (after `reset`/advance) does not overwrite the current `tip`.
-- [ ] T016 [P] [US3] Add an assertion to `tests/unit/views/FlashcardSpeakView.test.ts` that a non-empty `tip` from the composable is passed to and rendered by `PronunciationFeedback`.
+- [X] T015 [P] [US3] Add failing tests to `tests/unit/composables/usePronunciationAttempt.test.ts`: `tip` is fetched (via `pronunciationTip`) only when `settings.pronunciationTipsEnabled` is true AND `result.troubleWords.length > 0`; it stays `''` when tips are disabled or there are no trouble words; a stale result (after `reset`/advance) does not overwrite the current `tip`.
+- [X] T016 [P] [US3] Add an assertion to `tests/unit/views/FlashcardSpeakView.test.ts` that a non-empty `tip` from the composable is passed to and rendered by `PronunciationFeedback`.
 
 ### Implementation
 
-- [ ] T017 [US3] Verify the composable's `maybeFetchTip` gating satisfies T015 and the view forwards `tip` to `PronunciationFeedback`; adjust only if a test reveals a gap. Make T015 + T016 pass.
+- [X] T017 [US3] Verify the composable's `maybeFetchTip` gating satisfies T015 and the view forwards `tip` to `PronunciationFeedback`; adjust only if a test reveals a gap. Make T015 + T016 pass.
 
 **Checkpoint**: coaching tip gated correctly and surfaced in Speak mode.
 
@@ -92,10 +92,10 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T018 [P] Extend `tests/e2e/flashcards.spec.ts` with the speak flow: mock `POST /api/pronounce`, open a deck's Speak mode, record an attempt, assert per-word feedback + score appear, Next advances and the deck's due badge drops, finish the queue → results summary (SC-001, SC-002).
-- [ ] T019 [P] Run `bun run lint` and `bun run type-check`; resolve any findings in new/changed files only (Constitution III/Implementation Gate).
-- [ ] T020 Full regression: run `bun run test:unit` (whole suite) and `bun run test:e2e`; confirm existing review, Frenzy, and speaking-trainer specs are unaffected (FR-013, SC-005).
-- [ ] T021 Compliance pass: walk the FR/SC → evidence matrix in `quickstart.md`, confirm each row maps to a passing test/check; run the manual smoke from `quickstart.md`.
+- [X] T018 [P] Extend `tests/e2e/flashcards.spec.ts` with the speak flow: mock `POST /api/pronounce`, open a deck's Speak mode, record an attempt, assert per-word feedback + score appear, Next advances and the deck's due badge drops, finish the queue → results summary (SC-001, SC-002).
+- [X] T019 [P] Run `bun run lint` and `bun run type-check`; resolve any findings in new/changed files only (Constitution III/Implementation Gate).
+- [X] T020 Full regression: run `bun run test:unit` (whole suite) and `bun run test:e2e`; confirm existing review, Frenzy, and speaking-trainer specs are unaffected (FR-013, SC-005).
+- [X] T021 Compliance pass: walk the FR/SC → evidence matrix in `quickstart.md`, confirm each row maps to a passing test/check; run the manual smoke from `quickstart.md`.
 
 ---
 

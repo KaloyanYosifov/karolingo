@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures'
+import type { Page } from '@playwright/test'
 
 // The app seeds ~3 default decks (~700 cards, all due) into the Pinia store on
 // first visit to /flashcards. Seeding can take a moment, so we always wait for
@@ -6,6 +7,63 @@ import { test, expect } from './fixtures'
 async function gotoFlashcards(page: import('@playwright/test').Page) {
   await page.goto('/flashcards')
   await expect(page.locator('.deck-card').first()).toBeVisible({ timeout: 15000 })
+}
+
+// Real mic capture isn't available in headless Chromium, so inject a fake
+// MediaRecorder + getUserMedia before the app loads (mirrors speaking.spec.ts).
+async function fakeMedia(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    class FakeMediaRecorder {
+      stream: unknown
+      state = 'inactive'
+      mimeType = 'audio/webm'
+      ondataavailable: ((e: { data: Blob }) => void) | null = null
+      onstop: (() => void) | null = null
+      constructor(stream: unknown) {
+        this.stream = stream
+      }
+      start() {
+        this.state = 'recording'
+      }
+      stop() {
+        this.state = 'inactive'
+        this.ondataavailable?.({ data: new Blob(['x'], { type: 'audio/webm' }) })
+        this.onstop?.()
+      }
+    }
+    // @ts-expect-error override for tests
+    window.MediaRecorder = FakeMediaRecorder
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) },
+    })
+  })
+}
+
+async function mockPronounce(page: Page): Promise<void> {
+  await page.route('**/api/pronounce', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        text: 'Hallo',
+        words: [{ word: 'Hallo', start: 0, end: 0.3, probability: 0.9 }],
+        segments: [{ avgLogprob: -0.2, noSpeechProb: 0.01 }],
+      }),
+    }),
+  )
+}
+
+// The synonym-judge and coaching-tip calls stream from /api/chat. Stub it with an
+// immediate [DONE] so scoring isn't gated on a live LLM (feedback shows at once).
+async function mockChat(page: Page): Promise<void> {
+  await page.route('**/api/chat', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/event-stream',
+      body: 'data: [DONE]\n\n',
+    }),
+  )
 }
 
 test.describe('Flashcards', () => {
@@ -73,6 +131,53 @@ test.describe('Flashcards', () => {
     // Next card should be presented (counter advances, fresh unflipped card).
     await expect(counter).toHaveText(/^2 \//)
     await expect(page.locator('.flashcard')).not.toHaveClass(/flipped/)
+  })
+})
+
+test.describe('Flashcard Speak', () => {
+  test('speak a deck: record, see feedback + score, advance to next', async ({ page }) => {
+    await fakeMedia(page)
+    await mockPronounce(page)
+    await mockChat(page)
+
+    await gotoFlashcards(page)
+
+    // Launch Speak on the first deck (all seeded cards are due, so it's enabled).
+    const firstSpeak = page.locator('.deck-card').first().locator('.btn-speak')
+    await expect(firstSpeak).toBeEnabled()
+    await firstSpeak.click()
+    await expect(page).toHaveURL(/\/flashcards\/[^/]+\/speak$/)
+
+    // Recall card with the mic; progress starts at 1.
+    await expect(page.locator('.speaking-card')).toBeVisible()
+    await expect(page.locator('.progress-text')).toHaveText(/^1 \//)
+
+    // Record (start + stop) -> feedback with per-word breakdown, score, transcript.
+    await page.locator('.mic-btn').click()
+    await page.locator('.mic-btn').click()
+    await expect(page.locator('.feedback')).toBeVisible()
+    await expect(page.locator('.score-number')).toBeVisible()
+    await expect(page.locator('.transcript')).toContainText('Hallo')
+
+    // Next auto-grades the card and advances to the next due card.
+    await page.getByRole('button', { name: /Next|Finish/ }).click()
+    await expect(page.locator('.progress-text')).toHaveText(/^2 \//)
+  })
+
+  test('Speak button is disabled for a deck with no due cards', async ({ page }) => {
+    await gotoFlashcards(page)
+
+    // Create an empty deck (no cards => 0 due) and confirm its Speak button is off.
+    await page.locator('.btn-create').click()
+    const editor = page.locator('.deck-editor')
+    await expect(editor).toBeVisible()
+    const deckName = `Speak Empty ${Date.now()}`
+    await editor.locator('input[placeholder="e.g. B1 Vocabulary"]').fill(deckName)
+    await editor.locator('.btn-save').click()
+
+    await gotoFlashcards(page)
+    const emptyCard = page.locator('.deck-card', { hasText: deckName })
+    await expect(emptyCard.locator('.btn-speak')).toBeDisabled()
   })
 })
 

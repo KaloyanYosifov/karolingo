@@ -249,7 +249,7 @@ export interface PronunciationResult {
   attemptedAt: string
 }
 
-export type SpeakingSource = 'sentence' | 'phrase'
+export type SpeakingSource = 'sentence' | 'phrase' | 'flashcard'
 
 export interface SpeakingItem {
   id: string

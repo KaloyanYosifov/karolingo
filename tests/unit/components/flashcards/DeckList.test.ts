@@ -81,4 +81,20 @@ describe('DeckList', () => {
     const wrapper = mount(DeckList)
     expect((wrapper.find('.btn-frenzy').element as HTMLButtonElement).disabled).toBe(true)
   })
+
+  it('D1/D3: Speak button enabled with due cards and routes to flashcard-speak', async () => {
+    const { deck } = seedDue()
+    const wrapper = mount(DeckList)
+    const speak = wrapper.find('.btn-speak')
+    expect((speak.element as HTMLButtonElement).disabled).toBe(false)
+    await speak.trigger('click')
+    expect(push).toHaveBeenCalledWith({ name: 'flashcard-speak', params: { deckId: deck.id } })
+  })
+
+  it('D2: Speak button disabled when no due cards', () => {
+    const store = useFlashcardStore()
+    store.createDeck({ name: 'Empty' })
+    const wrapper = mount(DeckList)
+    expect((wrapper.find('.btn-speak').element as HTMLButtonElement).disabled).toBe(true)
+  })
 })

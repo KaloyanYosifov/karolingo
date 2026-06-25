@@ -17,6 +17,10 @@ const dueCounts = computed(() => store.getDueCounts())
 function startFrenzy(deckId: string) {
   router.push({ name: 'flashcard-frenzy', query: { deckIds: deckId } })
 }
+
+function startSpeak(deckId: string) {
+  router.push({ name: 'flashcard-speak', params: { deckId } })
+}
 </script>
 
 <template>
@@ -52,6 +56,11 @@ function startFrenzy(deckId: string) {
             :disabled="(dueCounts.get(deck.id) ?? 0) === 0"
             @click.stop="startFrenzy(deck.id)"
           >Frenzy</button>
+          <button
+            class="btn-speak"
+            :disabled="(dueCounts.get(deck.id) ?? 0) === 0"
+            @click.stop="startSpeak(deck.id)"
+          >Speak</button>
           <button
             class="btn-delete"
             @click.stop="emit('delete', deck.id)"
@@ -166,6 +175,29 @@ function startFrenzy(deckId: string) {
 }
 
 .btn-frenzy:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.btn-speak {
+  padding: 0.35rem 0.8rem;
+  background: var(--color-primary, #3b82f6);
+  color: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  min-height: 32px;
+}
+
+.btn-speak:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.btn-speak:hover:not(:disabled) {
   opacity: 0.85;
 }
 

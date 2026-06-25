@@ -4,7 +4,7 @@
 
 **Created**: 2026-06-25
 
-**Status**: Draft
+**Status**: Implemented
 
 **Input**: User description: "A per-deck Speak review mode where the learner reviews a deck's due flashcards by speaking the German answer aloud, in recall direction (English prompt shown, German produced and pronounced). The pronunciation score auto-grades the card into its existing spaced-repetition schedule. Valid German synonyms are accepted and a short coaching tip is offered. Approved design: docs/specs/2026-06-25-flashcard-speak-mode-design.md"
 
