@@ -4,8 +4,8 @@ import { useRouter } from 'vue-router'
 import { useSpeakingStore } from '@/stores/speaking'
 import { useSettingsStore } from '@/stores/settings'
 import { apiPronounce } from '@/services/api'
-import { scoreAttempt } from '@/services/pronunciation'
-import { pronunciationTip } from '@/services/llm'
+import { scoreAttempt, applySynonyms } from '@/services/pronunciation'
+import { pronunciationTip, judgeSynonyms } from '@/services/llm'
 import SpeakingCard from '@/components/speaking/SpeakingCard.vue'
 import PronunciationFeedback from '@/components/speaking/PronunciationFeedback.vue'
 import SpeakingResults from '@/components/speaking/SpeakingResults.vue'
@@ -49,14 +49,40 @@ async function handleRecord(blob: Blob) {
   errorMsg.value = ''
   try {
     const response = await apiPronounce(blob, 'de')
-    const scored = scoreAttempt(item.german, response)
-    result.value = { ...scored, itemId: item.id, attemptedAt: new Date().toISOString() }
+    let scored: PronunciationResult = {
+      ...scoreAttempt(item.german, response),
+      itemId: item.id,
+      attemptedAt: new Date().toISOString(),
+    }
+    scored = await acceptSynonyms(scored)
+    result.value = scored
     maybeFetchTip(result.value)
   } catch {
     errorMsg.value = 'Could not score that recording. Please try again.'
   } finally {
     processing.value = false
   }
+}
+
+// When some words didn't match, ask the LLM whether they're acceptable synonyms/
+// variants and upgrade the accepted ones. A clean read has no mismatches, so this
+// never runs then. Time-boxed so a slow/offline model can't stall the feedback.
+async function acceptSynonyms(scored: PronunciationResult): Promise<PronunciationResult> {
+  const subs = scored.perWord
+    .map((w, i) => ({ i, w }))
+    .filter((x) => x.w.status === 'wrong' && x.w.spoken)
+  if (subs.length === 0) return scored
+  const pairs = subs.map((x) => ({ target: x.w.target, spoken: x.w.spoken as string }))
+  const verdicts = await withTimeout(judgeSynonyms(scored.target, scored.transcript, pairs), 8000, [])
+  const accepted = new Set<number>()
+  subs.forEach((x, k) => {
+    if (verdicts[k]) accepted.add(x.i)
+  })
+  return accepted.size ? applySynonyms(scored, accepted) : scored
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([promise, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))])
 }
 
 // Fetch the coaching tip in the background so feedback shows immediately.

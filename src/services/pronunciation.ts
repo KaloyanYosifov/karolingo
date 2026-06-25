@@ -127,7 +127,6 @@ export function scoreAttempt(
 
   const ops = align(targets, spoken)
   const perWord: ScoredWord[] = []
-  const matchedProbs: number[] = []
 
   for (const op of ops) {
     if (op.target === null) continue // extra spoken word (insertion) — surfaced via transcript
@@ -144,7 +143,6 @@ export function scoreAttempt(
     }
     // matched word
     if (s.probability !== undefined) {
-      matchedProbs.push(s.probability)
       perWord.push({
         target: t.display,
         status: s.probability < CLARITY_THRESHOLD ? 'shaky' : 'good',
@@ -155,14 +153,42 @@ export function scoreAttempt(
     }
   }
 
-  const recognized = perWord.filter((w) => w.status === 'good' || w.status === 'shaky').length
-  const intelligibility = recognized / targets.length
-  const clarity = matchedProbs.length
-    ? matchedProbs.reduce((a, b) => a + b, 0) / matchedProbs.length
-    : intelligibility
+  return { target, transcript, perWord, ...summarize(perWord) }
+}
+
+// A recognized word counts toward intelligibility; an accepted synonym ('variant')
+// counts too — the learner produced valid German, just not the exact target word.
+const RECOGNIZED = new Set<ScoredWord['status']>(['good', 'shaky', 'variant'])
+
+/** Derive the aggregate scores from the per-word verdicts. */
+function summarize(perWord: ScoredWord[]): Omit<Scored, 'target' | 'transcript' | 'perWord'> {
+  const total = perWord.length
+  if (total === 0) {
+    return { intelligibility: 0, clarity: 0, overall: 0, quality: 0, troubleWords: [] }
+  }
+  const recognized = perWord.filter((w) => RECOGNIZED.has(w.status))
+  const probs = recognized.map((w) => w.probability).filter((p): p is number => p !== undefined)
+  const intelligibility = recognized.length / total
+  const clarity = probs.length ? probs.reduce((a, b) => a + b, 0) / probs.length : intelligibility
   const overall = Math.round(100 * (W_INTELLIGIBILITY * intelligibility + W_CLARITY * clarity))
   const quality = clamp(Math.round(overall / 20), 0, 5)
-  const troubleWords = perWord.filter((w) => w.status !== 'good').map((w) => w.target)
+  const troubleWords = perWord
+    .filter((w) => w.status !== 'good' && w.status !== 'variant')
+    .map((w) => w.target)
+  return { intelligibility, clarity, overall, quality, troubleWords }
+}
 
-  return { target, transcript, perWord, intelligibility, clarity, overall, quality, troubleWords }
+/**
+ * Re-score after an external judge (the LLM) accepts some substitutions as valid
+ * synonyms/variants. The accepted `wrong` words become `variant` and the aggregate
+ * scores are recomputed. Pure — `acceptedIndices` index into `result.perWord`.
+ */
+export function applySynonyms(
+  result: PronunciationResult,
+  acceptedIndices: Set<number>,
+): PronunciationResult {
+  const perWord = result.perWord.map((w, i) =>
+    acceptedIndices.has(i) && w.status === 'wrong' ? { ...w, status: 'variant' as const } : w,
+  )
+  return { ...result, perWord, ...summarize(perWord) }
 }

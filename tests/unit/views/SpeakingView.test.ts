@@ -8,7 +8,10 @@ import PronunciationFeedback from '@/components/speaking/PronunciationFeedback.v
 import { apiPronounce } from '@/services/api'
 
 vi.mock('@/services/api')
-vi.mock('@/services/llm', () => ({ pronunciationTip: vi.fn().mockResolvedValue('') }))
+vi.mock('@/services/llm', () => ({
+  pronunciationTip: vi.fn().mockResolvedValue(''),
+  judgeSynonyms: vi.fn().mockResolvedValue([]),
+}))
 const mockPronounce = vi.mocked(apiPronounce)
 
 const stub = { template: '<div />' }

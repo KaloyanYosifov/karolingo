@@ -42,7 +42,7 @@ const clarityPct = computed(() => Math.round(props.result.clarity * 100))
         :key="i"
         class="word"
         :class="w.status"
-        :title="w.spoken ? `heard: ${w.spoken}` : undefined"
+        :title="w.status === 'variant' ? `accepted synonym — you said: ${w.spoken}` : w.spoken ? `heard: ${w.spoken}` : undefined"
       >{{ w.target }}</span>
     </p>
 
@@ -157,6 +157,12 @@ const clarityPct = computed(() => Math.round(props.result.clarity * 100))
 .word.shaky {
   background: #fef3c7;
   color: #92400e;
+}
+
+.word.variant {
+  background: #dbeafe;
+  color: #1e40af;
+  text-decoration: underline dotted;
 }
 
 .word.wrong {

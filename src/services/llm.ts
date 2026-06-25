@@ -289,6 +289,35 @@ Unclear words: ${troubleWords.length ? troubleWords.join(', ') : 'none'}`
     .trim()
 }
 
+/**
+ * Decide which substituted words are acceptable German equivalents of the target.
+ * Called only for the words that did NOT match, so a clean read never pays for an
+ * LLM round-trip. Returns one boolean per pair, in order; on any failure returns
+ * all-false so scoring falls back to the strict result.
+ */
+export async function judgeSynonyms(
+  target: string,
+  transcript: string,
+  pairs: { target: string; spoken: string }[],
+): Promise<boolean[]> {
+  if (pairs.length === 0) return []
+  const system = `You judge German spoken-language exercises. The learner was meant to read a target sentence aloud but said some words differently. For each pair, decide if what the learner SAID is an acceptable German equivalent of the EXPECTED word in this context — i.e. a genuine synonym (e.g. "Meeting" for "Besprechung") or a grammatically required variant of such a synonym (e.g. the article "das" instead of "die" because the synonym has a different gender). Reject wrong vocabulary, different meanings, or mishearings. Respond with ONLY a JSON array of booleans, one per pair, in order. No prose.`
+  const user = `Target sentence: "${target}"
+Learner said: "${transcript}"
+Pairs (expected -> said):
+${pairs.map((p, i) => `${i + 1}. "${p.target}" -> "${p.spoken}"`).join('\n')}`
+  const raw = await completeShort(system, user, 200)
+  const block = raw.match(/\[[\s\S]*\]/)?.[0]
+  if (!block) return pairs.map(() => false)
+  try {
+    const parsed = JSON.parse(block) as unknown
+    if (!Array.isArray(parsed)) return pairs.map(() => false)
+    return pairs.map((_, i) => parsed[i] === true)
+  } catch {
+    return pairs.map(() => false)
+  }
+}
+
 export async function analyzeCorrections(
   userText: string,
   context?: string,

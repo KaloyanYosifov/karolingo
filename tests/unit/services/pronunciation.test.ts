@@ -2,9 +2,10 @@ import { describe, it, expect } from 'vitest'
 import {
   normalizeToken,
   scoreAttempt,
+  applySynonyms,
   CLARITY_THRESHOLD,
 } from '@/services/pronunciation'
-import type { PronounceWord } from '@/types'
+import type { PronounceWord, PronunciationResult } from '@/types'
 
 function words(pairs: [string, number][]): PronounceWord[] {
   let t = 0
@@ -138,5 +139,54 @@ describe('scoreAttempt', () => {
     expect(res.perWord.every((w) => w.status === 'good')).toBe(true)
     expect(res.clarity).toBe(res.intelligibility)
     expect(res.overall).toBe(100)
+  })
+})
+
+describe('applySynonyms', () => {
+  // "Die Besprechung" target, learner said "Das Meeting" — both words substituted.
+  function meetingAttempt(): PronunciationResult {
+    const scored = scoreAttempt('Die Besprechung dauert eine Stunde', {
+      text: 'Das Meeting dauert eine Stunde',
+      words: words([
+        ['Das', 0.95],
+        ['Meeting', 0.96],
+        ['dauert', 0.94],
+        ['eine', 0.95],
+        ['Stunde', 0.97],
+      ]),
+    })
+    return { ...scored, itemId: 's-1', attemptedAt: '2026-06-24T10:00:00.000Z' }
+  }
+
+  it('scores the strict read low when synonyms are not accepted', () => {
+    const res = meetingAttempt()
+    expect(res.perWord[0]?.status).toBe('wrong') // Das vs Die
+    expect(res.perWord[1]?.status).toBe('wrong') // Meeting vs Besprechung
+    expect(res.overall).toBeLessThan(80)
+  })
+
+  it('upgrades accepted substitutions to variant and raises the score', () => {
+    const res = meetingAttempt()
+    const upgraded = applySynonyms(res, new Set([0, 1]))
+    expect(upgraded.perWord[0]?.status).toBe('variant')
+    expect(upgraded.perWord[1]?.status).toBe('variant')
+    // all five target words now count as recognized
+    expect(upgraded.intelligibility).toBe(1)
+    expect(upgraded.overall).toBeGreaterThan(res.overall)
+    expect(upgraded.troubleWords).not.toContain('Die')
+    expect(upgraded.troubleWords).not.toContain('Besprechung')
+  })
+
+  it('only upgrades the indices the judge accepted', () => {
+    const res = meetingAttempt()
+    const upgraded = applySynonyms(res, new Set([1])) // accept Meeting, not the article
+    expect(upgraded.perWord[0]?.status).toBe('wrong')
+    expect(upgraded.perWord[1]?.status).toBe('variant')
+  })
+
+  it('preserves identity fields', () => {
+    const upgraded = applySynonyms(meetingAttempt(), new Set([1]))
+    expect(upgraded.itemId).toBe('s-1')
+    expect(upgraded.attemptedAt).toBe('2026-06-24T10:00:00.000Z')
   })
 })

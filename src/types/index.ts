@@ -227,7 +227,7 @@ export interface PronounceResponse {
   segments: { avgLogprob: number; noSpeechProb: number }[]
 }
 
-export type WordStatus = 'good' | 'shaky' | 'missed' | 'wrong'
+export type WordStatus = 'good' | 'shaky' | 'missed' | 'wrong' | 'variant'
 
 export interface ScoredWord {
   target: string
