@@ -107,7 +107,7 @@ function deleteDeck(deckId: string) {
 
 .due-summary {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .header-actions {
@@ -140,7 +140,7 @@ function deleteDeck(deckId: string) {
 }
 
 .editor-panel {
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 1.5rem;

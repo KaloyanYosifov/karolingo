@@ -333,7 +333,7 @@ function exitFrenzy() {
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   cursor: pointer;
-  color: #666;
+  color: var(--color-text-muted);
   font-family: inherit;
 }
 
@@ -344,7 +344,7 @@ function exitFrenzy() {
   padding: 0.4rem 0.6rem;
   font-size: 1.1rem;
   cursor: pointer;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .settings-panel {
@@ -366,7 +366,7 @@ function exitFrenzy() {
 .setting-row label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #555;
+  color: var(--color-text-muted);
   min-width: 120px;
 }
 
@@ -400,7 +400,7 @@ function exitFrenzy() {
 
 .select-label {
   font-size: 0.9rem;
-  color: #666;
+  color: var(--color-text-muted);
   margin: 0.5rem 0;
 }
 
@@ -414,7 +414,7 @@ function exitFrenzy() {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 0.75rem 1rem;
@@ -452,7 +452,7 @@ function exitFrenzy() {
   padding: 0.75rem;
   border: 2px solid var(--color-border);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 1.1rem;
   font-weight: 600;
   cursor: pointer;
@@ -492,7 +492,7 @@ function exitFrenzy() {
 .btn-secondary {
   width: 100%;
   padding: 0.85rem;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-primary);
   border: 2px solid var(--color-primary);
   border-radius: 0;
@@ -510,7 +510,7 @@ function exitFrenzy() {
   padding: 0.4rem 1rem;
   font-size: 0.85rem;
   cursor: pointer;
-  color: #888;
+  color: var(--ink-faint);
   font-family: inherit;
   margin-top: 0.5rem;
 }
@@ -581,7 +581,7 @@ function exitFrenzy() {
 .empty-state {
   text-align: center;
   padding: 3rem 2rem;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 @keyframes feedbackPop {

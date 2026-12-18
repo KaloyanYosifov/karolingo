@@ -108,8 +108,8 @@ function startSpeak(deckId: string) {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #fff;
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: 2px solid var(--ink);
   border-radius: 0;
   padding: 1rem 1.25rem;
   cursor: pointer;
@@ -135,7 +135,7 @@ function startSpeak(deckId: string) {
 
 .deck-description {
   font-size: 0.85rem;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .deck-meta {
@@ -217,7 +217,7 @@ function startSpeak(deckId: string) {
 
 .empty-state {
   text-align: center;
-  color: #888;
+  color: var(--ink-faint);
   padding: 2rem;
 }
 

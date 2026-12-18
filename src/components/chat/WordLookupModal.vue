@@ -131,7 +131,7 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 .lookup-close {
   background: transparent;
   border: none;
-  color: #888;
+  color: var(--ink-faint);
   font-size: 1rem;
   cursor: pointer;
   line-height: 1;
@@ -211,7 +211,7 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 }
 
 .lookup-empty {
-  color: #888;
+  color: var(--ink-faint);
   font-style: italic;
   font-size: 0.85rem;
 }
@@ -239,7 +239,7 @@ const emit = defineEmits<{ close: []; 'add-to-deck': [] }>()
 }
 
 .lookup-loading {
-  color: #888;
+  color: var(--ink-faint);
   font-style: italic;
 }
 

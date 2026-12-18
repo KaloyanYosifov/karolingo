@@ -124,7 +124,7 @@ describe('llm — additional branches', () => {
       expect(out.join('')).toContain('Meaning')
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body)
-      expect(body.messages.at(-2).content).toContain('Context sentence: "Ich gehe."')
+      expect(body.messages.at(-1).content).toContain('Context sentence: "Ich gehe."')
     })
 
     it('explainSelection omits the context line when context is blank', async () => {
@@ -136,7 +136,7 @@ describe('llm — additional branches', () => {
       expect(out.join('')).toContain('Meaning')
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body)
-      expect(body.messages.at(-2).content).not.toContain('Context sentence')
+      expect(body.messages.at(-1).content).not.toContain('Context sentence')
     })
   })
 

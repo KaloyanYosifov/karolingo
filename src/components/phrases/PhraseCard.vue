@@ -55,8 +55,8 @@ function onBookmark(e: Event) {
 
 <style scoped>
 .phrase-card {
-  background: #fff;
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: 2px solid var(--ink);
   border-radius: 0;
   padding: 1rem 1.25rem;
   cursor: pointer;
@@ -136,7 +136,7 @@ function onBookmark(e: Event) {
 
 .detail-label {
   font-weight: 600;
-  color: #888;
+  color: var(--ink-faint);
   min-width: 60px;
 }
 
@@ -154,7 +154,7 @@ function onBookmark(e: Event) {
 }
 
 .example-english {
-  color: #666;
+  color: var(--color-text-muted);
   font-style: italic;
   margin: 0;
   font-size: 0.9rem;

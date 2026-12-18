@@ -110,7 +110,7 @@ function addCard() {
   border: none;
   font-size: 1.1rem;
   cursor: pointer;
-  color: #888;
+  color: var(--ink-faint);
   padding: 0.25rem;
 }
 
@@ -123,12 +123,12 @@ function addCard() {
 .form-group label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #555;
+  color: var(--color-text-muted);
 }
 
 .input {
   padding: 0.55rem 0.9rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
   font-size: 0.95rem;
   font-family: inherit;
@@ -197,7 +197,7 @@ function addCard() {
 
 .card-front { font-weight: 600; }
 .card-sep { color: #aaa; }
-.card-back { flex: 1; color: #555; }
+.card-back { flex: 1; color: var(--color-text-muted); }
 
 .btn-del-card {
   background: none;

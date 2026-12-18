@@ -130,7 +130,7 @@ function goHome() {
 
 .progress {
   font-weight: 600;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .mode-toggle {
@@ -140,7 +140,7 @@ function goHome() {
 
 .mode-toggle button {
   padding: 0.4rem 0.9rem;
-  background: white;
+  background: var(--color-surface);
   border: none;
   cursor: pointer;
   font-size: 0.85rem;

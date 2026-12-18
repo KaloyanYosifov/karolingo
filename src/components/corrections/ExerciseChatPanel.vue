@@ -45,7 +45,7 @@ async function sendMessage() {
       streamingContent.value += token
     }
   } catch {
-    tokens.push('[AI unavailable — please check your local LLM connection]')
+    tokens.push('[AI unavailable — check that the API server runs and Claude is signed in]')
   }
 
   messages.value.push({
@@ -147,7 +147,7 @@ function handleKeydown(e: KeyboardEvent) {
   flex-wrap: wrap;
   gap: 0.4rem;
   align-items: baseline;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 0.5rem 0.75rem;
@@ -156,7 +156,7 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 .context-label {
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .context-wrong {
@@ -238,7 +238,7 @@ function handleKeydown(e: KeyboardEvent) {
   resize: none;
   font-family: inherit;
   outline: none;
-  background: #fff;
+  background: var(--color-surface);
 }
 
 .panel-input:focus {

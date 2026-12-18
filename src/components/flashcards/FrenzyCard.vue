@@ -160,8 +160,9 @@ onBeforeUnmount(() => {
 }
 
 .card-front {
-  background: #fff;
-  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-offset);
   border-radius: 0;
   padding: 2.5rem 1.5rem;
   text-align: center;
@@ -188,7 +189,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0.75rem;
   padding: 0.85rem 1rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 2px solid var(--color-border);
   border-radius: 0;
   font-size: 1rem;
@@ -220,7 +221,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #888;
+  color: var(--ink-faint);
   flex-shrink: 0;
 }
 

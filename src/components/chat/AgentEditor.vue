@@ -106,7 +106,7 @@ function save() {
   border: none;
   font-size: 1.1rem;
   cursor: pointer;
-  color: #888;
+  color: var(--ink-faint);
   padding: 0.2rem;
 }
 
@@ -119,19 +119,19 @@ function save() {
 .form-group label {
   font-size: 0.85rem;
   font-weight: 600;
-  color: #555;
+  color: var(--color-text-muted);
 }
 
 .field-hint {
   font-size: 0.8rem;
-  color: #888;
+  color: var(--ink-faint);
   margin: 0;
 }
 
 .input,
 .textarea {
   padding: 0.55rem 0.9rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
   font-size: 0.95rem;
   font-family: inherit;
@@ -158,9 +158,9 @@ function save() {
 .avatar-option {
   width: 36px;
   height: 36px;
-  border: 2px solid #d0d7de;
+  border: 2px solid var(--color-border);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 1.2rem;
   cursor: pointer;
   display: flex;
@@ -177,7 +177,7 @@ function save() {
 .avatar-input {
   width: 50px;
   padding: 0.4rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
   font-size: 1rem;
   text-align: center;
@@ -193,9 +193,9 @@ function save() {
 
 .btn-cancel {
   padding: 0.55rem 1.25rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 0.9rem;
   cursor: pointer;
   font-family: inherit;

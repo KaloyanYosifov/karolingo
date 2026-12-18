@@ -158,7 +158,7 @@ function exit() {
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   cursor: pointer;
-  color: #666;
+  color: var(--color-text-muted);
   white-space: nowrap;
   font-family: inherit;
 }
@@ -187,13 +187,13 @@ function exit() {
 
 .progress-text {
   font-size: 0.85rem;
-  color: #666;
+  color: var(--color-text-muted);
   white-space: nowrap;
 }
 
 .deck-label {
   font-size: 0.85rem;
-  color: #888;
+  color: var(--ink-faint);
   font-weight: 600;
   text-align: center;
 }

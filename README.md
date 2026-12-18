@@ -1,5 +1,23 @@
 # german-b1-app
 
+## Run locally
+
+1. Install the dependencies: `bun install`
+2. Make sure the [Claude Code CLI](https://code.claude.com) is installed (`claude --version`).
+3. Give the server access to Claude. Do one of these:
+   - Run `claude setup-token`, then put the token in `.env` as `CLAUDE_CODE_OAUTH_TOKEN` (see `.env.example`).
+   - Or sign in to Claude Code on this machine with `claude` and `/login`.
+4. Start the API server: `bun run server` (port 3001).
+5. In a second terminal, start the frontend: `bun dev`, then open http://localhost:5173.
+
+All AI features (chat, corrections, word lookup, import, pronunciation tips) go through
+`/api/chat` and `/api/extract-text`. The server runs `claude -p` with no tools, so each
+request is one plain model call. Set `LLM_MODEL` and `LLM_EFFORT` in `.env` to change
+the model or the speed.
+
+Voice input and speaking scores use `mlx_whisper` (Apple Silicon). Install it with
+`uv tool install mlx-whisper`. The first run downloads the speech model.
+
 This template should help get you started developing with Vue 3 in Vite.
 
 ## Recommended IDE Setup

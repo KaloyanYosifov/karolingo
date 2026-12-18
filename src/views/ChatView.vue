@@ -54,6 +54,7 @@ onMounted(() => {
     chatStore.switchAgent(agentId)
     showAgentSelector.value = false
   }
+  if (messages.value.length > 0) showAgentSelector.value = false
   scrollToBottom()
 })
 
@@ -184,7 +185,7 @@ async function runLookup(mode: 'dictionary' | 'ai') {
     }
   } catch {
     if (seq === lookupSeq && !lookup.value.content.trim() && mode === 'ai') {
-      lookup.value.content = 'Lookup is unavailable right now — please check your local LLM connection.'
+      lookup.value.content = 'Lookup is unavailable right now. Check that the API server runs and Claude is signed in.'
     }
   } finally {
     if (seq === lookupSeq) {
@@ -308,7 +309,7 @@ async function sendMessage(text: string) {
     </div>
 
     <div v-if="llmUnavailable" class="llm-unavailable-banner">
-      ⚠️ AI teacher unavailable — please check your local LLM connection.
+      ⚠️ AI teacher unavailable. Check that the API server runs and Claude is signed in.
     </div>
 
     <main class="messages-area" ref="messagesArea">
@@ -415,17 +416,17 @@ async function sendMessage(text: string) {
 
 .agent-count {
   font-size: 0.75rem;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .toggle-selector-btn {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 0.4rem 0.75rem;
   font-size: 0.85rem;
   cursor: pointer;
-  color: #555;
+  color: var(--color-text-muted);
 }
 
 .agent-selector-panel {
@@ -457,7 +458,7 @@ async function sendMessage(text: string) {
   justify-content: center;
   height: 100%;
   text-align: center;
-  color: #888;
+  color: var(--ink-faint);
   gap: 0.5rem;
 }
 
@@ -528,14 +529,14 @@ async function sendMessage(text: string) {
 }
 
 .corrections-toggle-btn {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 0.4rem 0.75rem;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
-  color: #888;
+  color: var(--ink-faint);
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 
@@ -554,7 +555,7 @@ async function sendMessage(text: string) {
 }
 
 .summary-btn {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 0.4rem 0.6rem;
@@ -567,7 +568,7 @@ async function sendMessage(text: string) {
 }
 
 .clear-btn {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 0.4rem 0.6rem;

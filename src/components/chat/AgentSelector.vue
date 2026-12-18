@@ -54,10 +54,10 @@ const emit = defineEmits<{
 
 .create-agent-btn {
   padding: 0.6rem 1rem;
-  background: white;
-  border: 2px dashed #d0d7de;
+  background: var(--color-surface);
+  border: 2px dashed var(--color-border);
   border-radius: 0;
-  color: #666;
+  color: var(--color-text-muted);
   cursor: pointer;
   font-size: 0.9rem;
   font-family: inherit;

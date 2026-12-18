@@ -64,7 +64,7 @@ const clarityPct = computed(() => Math.round(props.result.clarity * 100))
 
 <style scoped>
 .feedback {
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   padding: 1.5rem;
   display: flex;
@@ -107,7 +107,7 @@ const clarityPct = computed(() => Math.round(props.result.clarity * 100))
 
 .score-label {
   font-size: 0.7rem;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .sub-scores {
@@ -128,14 +128,14 @@ const clarityPct = computed(() => Math.round(props.result.clarity * 100))
 
 .sub-label {
   font-size: 0.75rem;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .words-label {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .per-word {
@@ -179,11 +179,11 @@ const clarityPct = computed(() => Math.round(props.result.clarity * 100))
 
 .transcript {
   font-size: 0.9rem;
-  color: #555;
+  color: var(--color-text-muted);
 }
 
 .transcript-label {
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .tip {
@@ -194,7 +194,7 @@ const clarityPct = computed(() => Math.round(props.result.clarity * 100))
 
 .disclaimer {
   font-size: 0.75rem;
-  color: #999;
+  color: var(--ink-faint);
   font-style: italic;
 }
 
@@ -222,7 +222,7 @@ const clarityPct = computed(() => Math.round(props.result.clarity * 100))
 }
 
 .btn-secondary {
-  background: white;
+  background: var(--color-surface);
   color: var(--color-primary);
   border: 2px solid var(--color-primary);
 }

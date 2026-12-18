@@ -77,8 +77,9 @@ const REVIEW_BUTTONS = [
 .card-face {
   position: absolute;
   inset: 0;
-  background: #fff;
-  border: 2px solid var(--color-border);
+  background: var(--color-surface);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-offset);
   border-radius: 0;
   display: flex;
   flex-direction: column;

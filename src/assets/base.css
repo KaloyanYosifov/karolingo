@@ -85,6 +85,11 @@
   font-weight: normal;
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-faint) transparent;
+}
+
 body {
   min-height: 100dvh;
   color: var(--color-text);

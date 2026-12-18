@@ -20,6 +20,8 @@ const navItems = [
   { to: '/phrases', label: 'Phrases', icon: '💡' },
   { to: '/import', label: 'Import', icon: '📥' },
 ]
+// The mobile bottom bar has no room for more items; Home links to Speaking there.
+const sidebarItems = [...navItems.slice(0, 5), { to: '/speaking', label: 'Speaking', icon: '🗣️' }, ...navItems.slice(5)]
 </script>
 
 <template>
@@ -30,7 +32,7 @@ const navItems = [
         <span class="brand-text">DEUTSCH</span>
       </div>
       <ul class="nav-list">
-        <li v-for="item in navItems" :key="item.to">
+        <li v-for="item in sidebarItems" :key="item.to">
           <RouterLink
             :to="item.to"
             class="nav-link"
@@ -246,7 +248,7 @@ const navItems = [
   line-height: 1;
 }
 
-.nav-label {
+.bottom-nav-item .nav-label {
   font-size: 0.65rem;
   font-family: var(--font-display);
   font-weight: 600;

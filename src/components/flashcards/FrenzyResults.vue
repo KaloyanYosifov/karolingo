@@ -151,7 +151,7 @@ function dismissMistake(cardId: string) {
 }
 
 .stat-card {
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 1rem;
@@ -178,7 +178,7 @@ function dismissMistake(cardId: string) {
 
 .stat-label {
   font-size: 0.7rem;
-  color: #888;
+  color: var(--ink-faint);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -192,7 +192,7 @@ function dismissMistake(cardId: string) {
 .btn-review {
   width: 100%;
   padding: 0.85rem;
-  background: #fff;
+  background: var(--color-surface);
   color: #ef4444;
   border: 2px solid #ef4444;
   border-radius: 0;
@@ -234,7 +234,7 @@ function dismissMistake(cardId: string) {
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   cursor: pointer;
-  color: #666;
+  color: var(--color-text-muted);
   font-family: inherit;
 }
 
@@ -245,7 +245,7 @@ function dismissMistake(cardId: string) {
 }
 
 .mistake-card {
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-left: 4px solid #ef4444;
   border-radius: 0;
@@ -283,7 +283,7 @@ function dismissMistake(cardId: string) {
 
 .mistake-label {
   font-size: 0.75rem;
-  color: #888;
+  color: var(--ink-faint);
   text-transform: uppercase;
   margin-right: 0.25rem;
 }
@@ -296,7 +296,7 @@ function dismissMistake(cardId: string) {
   border-radius: 0;
   font-size: 0.85rem;
   cursor: pointer;
-  color: #555;
+  color: var(--color-text-muted);
   font-family: inherit;
   min-height: 44px;
 }
@@ -308,7 +308,7 @@ function dismissMistake(cardId: string) {
 .all-reviewed {
   text-align: center;
   padding: 2rem;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 @media (max-width: 480px) {

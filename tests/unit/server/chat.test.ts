@@ -1,5 +1,13 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { handleChat } from '../../../server/routes/chat'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+
+const runClaude = vi.fn()
+vi.mock('../../../server/utils/claude', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../server/utils/claude')>()
+  return { ...actual, runClaude: (...args: unknown[]) => runClaude(...args) }
+})
+
+const { handleChat } = await import('../../../server/routes/chat')
+const { ClaudeError } = await import('../../../server/utils/claude')
 
 function makeRequest(body: unknown, raw = false): Request {
   return new Request('http://localhost/api/chat', {
@@ -9,12 +17,10 @@ function makeRequest(body: unknown, raw = false): Request {
   })
 }
 
-beforeEach(() => {
-  vi.restoreAllMocks()
-})
+const userMsg = [{ role: 'user', content: 'hi' }]
 
-afterEach(() => {
-  vi.unstubAllGlobals()
+beforeEach(() => {
+  runClaude.mockReset()
 })
 
 describe('handleChat', () => {
@@ -37,65 +43,61 @@ describe('handleChat', () => {
     expect(res.status).toBe(400)
   })
 
-  it('forwards upstream status, content-type and streams body on success', async () => {
-    const upstream = new Response('hello-stream', {
-      status: 200,
-      headers: { 'Content-Type': 'text/event-stream' },
-    })
-    const fetchMock = vi.fn<(...args: any[]) => any>().mockResolvedValue(upstream)
-    vi.stubGlobal('fetch', fetchMock)
+  it('returns 400 when no message has a role and string content', async () => {
+    const res = await handleChat(makeRequest({ messages: [{ role: 'user' }] }))
+    expect(res.status).toBe(400)
+    expect(runClaude).not.toHaveBeenCalled()
+  })
 
-    const res = await handleChat(makeRequest({ messages: [{ role: 'user', content: 'hi' }] }))
+  it('returns an OpenAI-style JSON completion when stream is not set', async () => {
+    runClaude.mockResolvedValue('Hallo!')
+    const res = await handleChat(makeRequest({ messages: userMsg }))
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({
+      choices: [{ message: { role: 'assistant', content: 'Hallo!' } }],
+    })
+  })
+
+  it('passes system messages as the system prompt', async () => {
+    runClaude.mockResolvedValue('ok')
+    await handleChat(
+      makeRequest({ messages: [{ role: 'system', content: 'Be strict.' }, ...userMsg] }),
+    )
+    expect(runClaude.mock.calls[0][0]).toMatchObject({ system: 'Be strict.', prompt: 'hi' })
+  })
+
+  it('streams text deltas as SSE and ends with [DONE]', async () => {
+    runClaude.mockImplementation(async ({ onText }: { onText: (t: string) => void }) => {
+      onText('Hal')
+      onText('lo')
+      return 'Hallo'
+    })
+    const res = await handleChat(makeRequest({ messages: userMsg, stream: true }))
     expect(res.status).toBe(200)
     expect(res.headers.get('Content-Type')).toBe('text/event-stream')
-    expect(await res.text()).toBe('hello-stream')
+    const body = await res.text()
+    expect(body).toContain('data: {"choices":[{"delta":{"content":"Hal"}}]}')
+    expect(body).toContain('data: {"choices":[{"delta":{"content":"lo"}}]}')
+    expect(body.trim().endsWith('data: [DONE]')).toBe(true)
   })
 
-  it('falls back to application/json when upstream has no content-type', async () => {
-    // A null body Response carries no auto Content-Type header.
-    const upstream = new Response(null, { status: 201 })
-    vi.stubGlobal('fetch', vi.fn<(...args: any[]) => any>().mockResolvedValue(upstream))
-    const res = await handleChat(makeRequest({ messages: [] }))
-    expect(res.headers.get('Content-Type')).toBe('application/json')
-  })
-
-  it('clamps temperature/max_tokens defaults and caps max_tokens', async () => {
-    const fetchMock = vi.fn<(...args: any[]) => any>().mockResolvedValue(new Response('ok', { status: 200 }))
-    vi.stubGlobal('fetch', fetchMock)
-
-    // No temperature/max_tokens → defaults; oversized max_tokens is capped.
-    await handleChat(makeRequest({ messages: [], max_tokens: 999999 }))
-    const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body)
-    expect(sentBody.temperature).toBe(0.7)
-    expect(sentBody.max_tokens).toBe(16384)
-    expect(sentBody.stream).toBe(false)
-  })
-
-  it('honors provided temperature/max_tokens/stream', async () => {
-    const fetchMock = vi.fn<(...args: any[]) => any>().mockResolvedValue(new Response('ok', { status: 200 }))
-    vi.stubGlobal('fetch', fetchMock)
-    await handleChat(makeRequest({ messages: [], temperature: 0.2, max_tokens: 100, stream: true }))
-    const sentBody = JSON.parse(fetchMock.mock.calls[0][1].body)
-    expect(sentBody.temperature).toBe(0.2)
-    expect(sentBody.max_tokens).toBe(100)
-    expect(sentBody.stream).toBe(true)
-  })
-
-  it('returns 504 on upstream AbortError', async () => {
-    const abortErr = new Error('aborted')
-    abortErr.name = 'AbortError'
-    vi.stubGlobal('fetch', vi.fn<(...args: any[]) => any>().mockRejectedValue(abortErr))
-    const res = await handleChat(makeRequest({ messages: [] }))
-    expect(res.status).toBe(504)
-    const data = await res.json()
-    expect(data.error).toMatch(/timeout/i)
-  })
-
-  it('returns 502 on other fetch errors', async () => {
-    vi.stubGlobal('fetch', vi.fn<(...args: any[]) => any>().mockRejectedValue(new Error('ECONNREFUSED')))
-    const res = await handleChat(makeRequest({ messages: [] }))
+  it('returns an HTTP error when a stream fails before the first token', async () => {
+    runClaude.mockRejectedValue(new ClaudeError('Not logged in'))
+    const res = await handleChat(makeRequest({ messages: userMsg, stream: true }))
     expect(res.status).toBe(502)
-    const data = await res.json()
-    expect(data.error).toMatch(/unreachable/i)
+    expect((await res.json()).error).toMatch(/not logged in/i)
+  })
+
+  it('returns 504 when Claude times out', async () => {
+    runClaude.mockRejectedValue(new ClaudeError('Claude timed out', true))
+    const res = await handleChat(makeRequest({ messages: userMsg }))
+    expect(res.status).toBe(504)
+    expect((await res.json()).error).toMatch(/timeout/i)
+  })
+
+  it('returns 502 on other Claude errors', async () => {
+    runClaude.mockRejectedValue(new Error('spawn claude ENOENT'))
+    const res = await handleChat(makeRequest({ messages: userMsg }))
+    expect(res.status).toBe(502)
   })
 })

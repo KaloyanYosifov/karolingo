@@ -175,8 +175,8 @@ function clearAllData() {
 }
 
 .settings-section {
-  background: #fff;
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: var(--border-w) solid var(--ink);
   border-radius: 0;
   padding: 1.5rem;
   display: flex;
@@ -208,7 +208,7 @@ function clearAllData() {
 
 .setting-row label {
   font-size: 0.9rem;
-  color: #555;
+  color: var(--color-text-muted);
 }
 
 .toggle-row {
@@ -220,7 +220,7 @@ function clearAllData() {
 
 .setting-note {
   font-size: 0.8rem;
-  color: #888;
+  color: var(--ink-faint);
   margin: 0;
 }
 
@@ -237,9 +237,9 @@ function clearAllData() {
 
 .cat-chip {
   padding: 0.3rem 0.75rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 0.8rem;
   cursor: pointer;
   font-family: inherit;
@@ -318,9 +318,9 @@ function clearAllData() {
 
 .btn-edit {
   padding: 0.3rem 0.7rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 0.8rem;
   cursor: pointer;
   font-family: inherit;
@@ -330,7 +330,7 @@ function clearAllData() {
   padding: 0.3rem 0.6rem;
   border: 1.5px solid #f87171;
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   color: #ef4444;
   font-size: 0.8rem;
   cursor: pointer;
@@ -356,7 +356,7 @@ function clearAllData() {
 
 .danger-note {
   font-size: 0.85rem;
-  color: #888;
+  color: var(--ink-faint);
   margin: 0;
 }
 

@@ -195,7 +195,7 @@ function addAllPhrases() {
 }
 
 .subtitle {
-  color: #666;
+  color: var(--color-text-muted);
   font-size: 0.95rem;
   margin: 0;
 }
@@ -203,26 +203,27 @@ function addAllPhrases() {
 .tabs {
   display: flex;
   gap: 0;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
   overflow: hidden;
   width: fit-content;
+  flex-shrink: 0;
 }
 
 .tab {
   padding: 0.5rem 1.25rem;
-  background: #fff;
+  background: var(--color-surface);
   border: none;
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
-  color: #555;
+  color: var(--color-text-muted);
   transition: all 0.15s;
   font-family: inherit;
 }
 
 .tab:not(:last-child) {
-  border-right: 1.5px solid #d0d7de;
+  border-right: 1.5px solid var(--color-border);
 }
 
 .tab.active {
@@ -234,7 +235,7 @@ function addAllPhrases() {
 .url-input {
   width: 100%;
   padding: 0.75rem 1rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
   font-size: 0.95rem;
   font-family: inherit;
@@ -284,7 +285,7 @@ function addAllPhrases() {
 }
 
 .result-section {
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 1.25rem;
@@ -335,7 +336,7 @@ function addAllPhrases() {
 }
 
 .result-english {
-  color: #666;
+  color: var(--color-text-muted);
   font-size: 0.85rem;
   margin: 0;
 }
@@ -355,7 +356,7 @@ function addAllPhrases() {
   height: 32px;
   border: 2px solid var(--color-primary);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   color: var(--color-primary);
   font-size: 1rem;
   font-weight: 700;
@@ -375,7 +376,7 @@ function addAllPhrases() {
 
 .no-results {
   text-align: center;
-  color: #888;
+  color: var(--ink-faint);
   padding: 2rem;
 }
 

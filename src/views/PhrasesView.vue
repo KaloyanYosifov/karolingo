@@ -103,7 +103,7 @@ const filteredPhrases = computed(() => {
 }
 
 .subtitle {
-  color: #666;
+  color: var(--color-text-muted);
   font-size: 0.95rem;
   margin: 0;
 }
@@ -121,7 +121,7 @@ const filteredPhrases = computed(() => {
 .search-input {
   width: 100%;
   padding: 0.55rem 1rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
   font-size: 0.95rem;
   font-family: inherit;
@@ -136,13 +136,13 @@ const filteredPhrases = computed(() => {
 
 .bookmark-filter {
   padding: 0.5rem 1rem;
-  border: 1.5px solid #d0d7de;
+  border: 1.5px solid var(--color-border);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
-  color: #555;
+  color: var(--color-text-muted);
   white-space: nowrap;
   transition: all 0.15s;
   font-family: inherit;
@@ -162,7 +162,7 @@ const filteredPhrases = computed(() => {
 
 .empty-state {
   text-align: center;
-  color: #888;
+  color: var(--ink-faint);
   padding: 3rem 2rem;
 }
 

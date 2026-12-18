@@ -110,7 +110,7 @@ function newSession() {
   display: flex;
   align-items: center;
   gap: 2rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 2rem;
@@ -146,7 +146,7 @@ function newSession() {
 
 .score-label {
   font-size: 0.75rem;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .score-stats {
@@ -168,7 +168,7 @@ function newSession() {
 
 .stat-label {
   font-size: 0.8rem;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .mistakes-section h2 {
@@ -184,7 +184,7 @@ function newSession() {
 }
 
 .mistake-item {
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   padding: 1rem;
@@ -201,7 +201,7 @@ function newSession() {
 }
 
 .mistake-label {
-  color: #888;
+  color: var(--ink-faint);
   flex-shrink: 0;
 }
 
@@ -251,7 +251,7 @@ function newSession() {
 }
 
 .btn-secondary {
-  background: white;
+  background: var(--color-surface);
   color: var(--color-primary);
   border: 2px solid var(--color-primary);
 }

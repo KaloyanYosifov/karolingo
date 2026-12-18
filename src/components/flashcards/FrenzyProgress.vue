@@ -104,7 +104,7 @@ watch(
 
 .progress-text {
   font-size: 0.8rem;
-  color: #888;
+  color: var(--ink-faint);
   font-weight: 600;
   white-space: nowrap;
 }
@@ -130,7 +130,7 @@ watch(
 
 .stat-label {
   font-size: 0.7rem;
-  color: #888;
+  color: var(--ink-faint);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }

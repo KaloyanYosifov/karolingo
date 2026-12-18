@@ -70,7 +70,7 @@ async function handleClick() {
 
 <style scoped>
 .mic-btn {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
   height: 36px;

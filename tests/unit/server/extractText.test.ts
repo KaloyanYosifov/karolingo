@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { handleExtractText } from '../../../server/routes/extractText'
+
+const runClaude = vi.fn()
+vi.mock('../../../server/utils/claude', () => ({
+  runClaude: (...args: unknown[]) => runClaude(...args),
+}))
+
+const { handleExtractText } = await import('../../../server/routes/extractText')
 
 function makeRequest(body: unknown): Request {
   return new Request('http://localhost/api/extract-text', {
@@ -16,17 +22,13 @@ const validExtractionResult = {
 }
 
 function mockLLMSuccess(data = validExtractionResult) {
-  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
-    new Response(
-      JSON.stringify({ choices: [{ message: { content: JSON.stringify(data) } }] }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } },
-    ),
-  )
+  runClaude.mockResolvedValueOnce(JSON.stringify(data))
 }
 
 describe('handleExtractText', () => {
   beforeEach(() => {
     vi.restoreAllMocks()
+    runClaude.mockReset()
   })
 
   it('returns 400 for missing text', async () => {
@@ -49,26 +51,16 @@ describe('handleExtractText', () => {
   })
 
   it('returns 502 when LLM is unreachable', async () => {
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network error'))
+    runClaude.mockRejectedValue(new Error('Not logged in'))
     const req = makeRequest({ text: 'Some German text here.' })
     const res = await handleExtractText(req)
     expect(res.status).toBe(502)
   })
 
   it('retries once on malformed JSON and returns 422 if still malformed', async () => {
-    vi.spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ choices: [{ message: { content: 'not valid json at all' } }] }),
-          { status: 200 },
-        ),
-      )
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({ choices: [{ message: { content: 'still not json' } }] }),
-          { status: 200 },
-        ),
-      )
+    runClaude
+      .mockResolvedValueOnce('not valid json at all')
+      .mockResolvedValueOnce('still not json')
     const req = makeRequest({ text: 'Some text.' })
     const res = await handleExtractText(req)
     expect(res.status).toBe(422)

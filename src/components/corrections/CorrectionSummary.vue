@@ -84,18 +84,18 @@ const hasAnyErrors = computed(() =>
   background: none;
   border: none;
   font-size: 0.9rem;
-  color: #888;
+  color: var(--ink-faint);
   cursor: pointer;
   padding: 0.2rem;
 }
 
 .close-btn:hover {
-  color: #333;
+  color: var(--color-text);
 }
 
 .empty-state {
   text-align: center;
-  color: #888;
+  color: var(--ink-faint);
   padding: 1rem 0;
 }
 
@@ -141,7 +141,7 @@ const hasAnyErrors = computed(() =>
   align-items: center;
   gap: 0.4rem;
   padding: 0.2rem 0.4rem;
-  background: #fff;
+  background: var(--color-surface);
   border-radius: 0;
   border: 1px solid var(--color-border);
 }

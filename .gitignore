@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 .DS_Store
 dist
+dev-dist
 dist-ssr
 coverage
 *.local
@@ -50,5 +51,5 @@ __screenshots__/
 
 # Dev HTTPS certs (e.g. tailscale cert output)
 *.crt
-*.key
+key
 *.pem

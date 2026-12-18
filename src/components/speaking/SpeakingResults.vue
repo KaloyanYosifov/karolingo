@@ -73,7 +73,7 @@ const troubleWords = computed(() => {
   display: flex;
   align-items: center;
   gap: 2rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   padding: 2rem;
 }
@@ -107,7 +107,7 @@ const troubleWords = computed(() => {
 
 .score-label {
   font-size: 0.7rem;
-  color: #666;
+  color: var(--color-text-muted);
 }
 
 .count {
@@ -123,7 +123,7 @@ const troubleWords = computed(() => {
 
 .count-label {
   font-size: 0.8rem;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 h2 {
@@ -154,7 +154,7 @@ h2 {
 .revisit-item {
   display: flex;
   justify-content: space-between;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   padding: 0.75rem 1rem;
 }
@@ -195,7 +195,7 @@ h2 {
 }
 
 .btn-secondary {
-  background: white;
+  background: var(--color-surface);
   color: var(--color-primary);
   border: 2px solid var(--color-primary);
 }

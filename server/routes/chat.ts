@@ -1,6 +1,9 @@
-import { LLM_BASE_URL, LLM_MODEL, LLM_TIMEOUT_MS } from '../config'
-import { jsonError, fetchWithTimeout, isAbortError } from '../utils/http'
+import { LLM_TIMEOUT_MS } from '../config'
+import { json, jsonError } from '../utils/http'
+import { ClaudeError, runClaude, toPrompt, type ChatMessage } from '../utils/claude'
 
+// The response keeps the OpenAI chat-completions shape (JSON or SSE), so the
+// frontend parser does not depend on the LLM provider.
 export async function handleChat(req: Request): Promise<Response> {
   let body: Record<string, unknown>
   try {
@@ -13,31 +16,74 @@ export async function handleChat(req: Request): Promise<Response> {
     return jsonError('messages array required', 400)
   }
 
-  const payload = {
-    model: LLM_MODEL,
-    messages: body.messages,
-    stream: body.stream ?? false,
-    temperature: typeof body.temperature === 'number' ? body.temperature : 0.7,
-    max_tokens: typeof body.max_tokens === 'number' ? Math.min(body.max_tokens as number, 16384) : 8192,
+  const messages = (body.messages as unknown[])
+    .filter((m): m is ChatMessage => {
+      const r = m as Record<string, unknown> | null
+      return !!r && typeof r.role === 'string' && typeof r.content === 'string'
+    })
+  if (messages.length === 0) {
+    return jsonError('messages array required', 400)
   }
+
+  const { system, prompt } = toPrompt(messages)
+
+  if (body.stream !== true) {
+    try {
+      const content = await runClaude({ system, prompt, timeoutMs: LLM_TIMEOUT_MS })
+      return json({ choices: [{ message: { role: 'assistant', content } }] })
+    } catch (err) {
+      return claudeErrorResponse(err)
+    }
+  }
+
+  const encoder = new TextEncoder()
+  const sse = (data: string) => encoder.encode(`data: ${data}\n\n`)
+  let controller!: ReadableStreamDefaultController<Uint8Array>
+  const stream = new ReadableStream<Uint8Array>({
+    start(c) {
+      controller = c
+    },
+  })
+
+  // Hold the response until the first token or an error, so a failure still
+  // reaches the client as an HTTP error status.
+  let firstToken!: () => void
+  const ready = new Promise<void>((resolve) => {
+    firstToken = resolve
+  })
+
+  const run = runClaude({
+    system,
+    prompt,
+    timeoutMs: LLM_TIMEOUT_MS,
+    onText: (text) => {
+      controller.enqueue(sse(JSON.stringify({ choices: [{ delta: { content: text } }] })))
+      firstToken()
+    },
+  })
 
   try {
-    const upstream = await fetchWithTimeout(`${LLM_BASE_URL}/v1/chat/completions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    }, LLM_TIMEOUT_MS)
-
-    return new Response(upstream.body, {
-      status: upstream.status,
-      headers: {
-        'Content-Type': upstream.headers.get('Content-Type') ?? 'application/json',
-      },
-    })
-  } catch (err: unknown) {
-    if (isAbortError(err)) {
-      return jsonError('LLM timeout', 504)
-    }
-    return jsonError('LLM unreachable', 502)
+    await Promise.race([ready, run])
+  } catch (err) {
+    return claudeErrorResponse(err)
   }
+
+  run.then(
+    () => {
+      controller.enqueue(sse('[DONE]'))
+      controller.close()
+    },
+    (err) => controller.error(err),
+  )
+
+  return new Response(stream, {
+    status: 200,
+    headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' },
+  })
+}
+
+function claudeErrorResponse(err: unknown): Response {
+  if (err instanceof ClaudeError && err.timedOut) return jsonError('LLM timeout', 504)
+  console.error('[chat]', err)
+  return jsonError(err instanceof Error ? err.message : 'LLM unavailable', 502)
 }

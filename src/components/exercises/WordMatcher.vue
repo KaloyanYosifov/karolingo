@@ -254,7 +254,7 @@ function isWrong(word: Word) {
 
 .complete-stats {
   font-size: 0.85rem;
-  color: #666;
+  color: var(--color-text-muted);
   margin-top: 0.5rem;
 }
 

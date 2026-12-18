@@ -113,8 +113,7 @@ export const useChatStore = defineStore(
         })),
       ]
 
-      // Stream the reply first — local LLMs typically can't handle concurrent requests,
-      // so running corrections in parallel causes the corrections call to fail silently.
+      // Stream the reply first; corrections run after it, in the background.
       let replyContent = ''
       try {
         for await (const token of chatCompletion(chatMessages, { stream: true })) {
@@ -122,7 +121,7 @@ export const useChatStore = defineStore(
           onToken(token)
         }
       } catch {
-        onToken('[AI unavailable — please check your local LLM connection]')
+        onToken('[AI unavailable — check that the API server runs and Claude is signed in]')
       }
 
       if (replyContent) {

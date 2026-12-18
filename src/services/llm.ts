@@ -4,19 +4,18 @@ interface ChatOptions {
   stream?: boolean
   temperature?: number
   maxTokens?: number
-  model?: string
 }
 
 export async function* chatCompletion(
   messages: Pick<Message, 'role' | 'content'>[],
   options: ChatOptions = {},
 ): AsyncIterable<string> {
-  const { stream = true, temperature = 0.7, maxTokens = 8192, model = 'good-MOE-MTP' } = options
+  const { stream = true, temperature = 0.7, maxTokens = 8192 } = options
 
   const response = await fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages, stream, temperature, max_tokens: maxTokens }),
+    body: JSON.stringify({ messages, stream, temperature, max_tokens: maxTokens }),
   })
 
   if (!response.ok) {
@@ -204,8 +203,6 @@ function lookupMessages(
   return [
     { role: 'system', content: system },
     { role: 'user', content: `Selection: "${term}"${ctxLine}` },
-    // Empty think block so Qwen3-style models skip their monologue and stream the answer directly.
-    { role: 'assistant', content: '<think>\n</think>\n' },
   ]
 }
 
@@ -225,7 +222,7 @@ export function explainSelection(text: string, context?: string): AsyncIterable<
   })
 }
 
-/** Collect a short non-streamed answer, with the empty-think prefill so no reasoning leaks. */
+/** Collect a short answer as one trimmed string. */
 export async function completeShort(
   system: string,
   user: string,
@@ -236,7 +233,6 @@ export async function completeShort(
       [
         { role: 'system', content: system },
         { role: 'user', content: user },
-        { role: 'assistant', content: '<think>\n</think>\n' },
       ],
       { stream: true, temperature: 0.2, maxTokens },
     ),
@@ -330,14 +326,8 @@ export async function analyzeCorrections(
 
   async function attempt(messages: Pick<Message, 'role' | 'content'>[]): Promise<string | null> {
     try {
-      // Prefill the assistant turn with an empty think block so Qwen3-style thinking models
-      // skip their internal monologue and go straight to generating the JSON answer.
-      const messagesWithPrefill: Pick<Message, 'role' | 'content'>[] = [
-        ...messages,
-        { role: 'assistant', content: '<think>\n</think>\n' },
-      ]
       const out = await collectStream(
-        chatCompletion(messagesWithPrefill, { stream: true, temperature: 0, maxTokens: 1024 }),
+        chatCompletion(messages, { stream: true, temperature: 0, maxTokens: 1024 }),
       )
       return out || null
     } catch {
@@ -356,7 +346,7 @@ export async function analyzeCorrections(
     if (payload) return payload
   }
 
-  // retry once without the prefill so the model can try a different approach
+  // retry once and tell the model that its last answer was not valid JSON
   const retryMessages: Pick<Message, 'role' | 'content'>[] = [
     ...initialMessages,
     ...(firstRaw ? [{ role: 'assistant' as const, content: firstRaw }] : []),

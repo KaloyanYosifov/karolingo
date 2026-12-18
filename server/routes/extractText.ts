@@ -1,5 +1,6 @@
-import { LLM_BASE_URL, LLM_MODEL, EXTRACT_LLM_TIMEOUT_MS } from '../config'
-import { json, jsonError, fetchWithTimeout } from '../utils/http'
+import { EXTRACT_LLM_TIMEOUT_MS } from '../config'
+import { json, jsonError } from '../utils/http'
+import { runClaude } from '../utils/claude'
 
 interface ExtractTextRequest {
   text?: string
@@ -57,22 +58,13 @@ ${text.slice(0, 3000)}`
 
 async function callLLM(prompt: string): Promise<string | null> {
   try {
-    const response = await fetchWithTimeout(`${LLM_BASE_URL}/v1/chat/completions`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: LLM_MODEL,
-        messages: [{ role: 'user', content: prompt }],
-        stream: false,
-        temperature: 0.3,
-        max_tokens: 8192,
-      }),
-    }, EXTRACT_LLM_TIMEOUT_MS)
-
-    if (!response.ok) return null
-    const data = await response.json()
-    return data.choices?.[0]?.message?.content ?? null
-  } catch {
+    return await runClaude({
+      system: 'You extract German learning content from texts and answer with JSON only.',
+      prompt,
+      timeoutMs: EXTRACT_LLM_TIMEOUT_MS,
+    })
+  } catch (err) {
+    console.error('[extract-text]', err)
     return null
   }
 }

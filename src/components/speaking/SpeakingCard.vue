@@ -76,8 +76,9 @@ function toggle() {
 
 <style scoped>
 .speaking-card {
-  background: #fff;
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-offset);
   padding: 2rem;
   text-align: center;
   display: flex;
@@ -90,12 +91,12 @@ function toggle() {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .english {
   font-size: 1rem;
-  color: #555;
+  color: var(--color-text-muted);
 }
 
 .german {
@@ -127,7 +128,7 @@ function toggle() {
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: white;
+  background: var(--color-surface);
   border: 2px solid var(--color-primary);
   color: var(--color-primary);
   font-weight: 600;

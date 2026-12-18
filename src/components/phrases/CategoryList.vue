@@ -29,12 +29,12 @@ const emit = defineEmits<{ 'update:modelValue': [category: string] }>()
 .category-chip {
   padding: 0.35rem 0.9rem;
   border-radius: 0;
-  border: 1.5px solid #d0d7de;
-  background: #fff;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
   font-size: 0.85rem;
   font-weight: 500;
   cursor: pointer;
-  color: #555;
+  color: var(--color-text-muted);
   transition: all 0.15s;
   font-family: inherit;
 }

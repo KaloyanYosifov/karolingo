@@ -64,7 +64,8 @@ const wrapStyle = computed(() =>
         ref="textareaEl"
         v-model="text"
         class="chat-input"
-        placeholder="Type in German... (Enter to send, Shift+Enter for newline)"
+        placeholder="Type in German…"
+        title="Enter to send, Shift+Enter for a new line"
         rows="1"
         :disabled="disabled"
         @keydown="handleKeydown"
@@ -92,7 +93,7 @@ const wrapStyle = computed(() =>
   display: flex;
   align-items: flex-end;
   gap: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 2px solid var(--color-border);
   border-radius: 0;
   padding: 0.5rem;

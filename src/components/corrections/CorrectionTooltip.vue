@@ -50,7 +50,7 @@ const emit = defineEmits<{
 }
 
 .tooltip-label {
-  color: #888;
+  color: var(--ink-faint);
   flex-shrink: 0;
 }
 

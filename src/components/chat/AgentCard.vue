@@ -45,7 +45,7 @@ const emit = defineEmits<{
   align-items: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 2px solid var(--color-border);
   border-radius: 0;
   cursor: pointer;
@@ -79,7 +79,7 @@ const emit = defineEmits<{
 
 .agent-stats {
   font-size: 0.75rem;
-  color: #888;
+  color: var(--ink-faint);
 }
 
 .delete-btn {

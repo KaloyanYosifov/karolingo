@@ -124,9 +124,9 @@ const parts = props.exercise.sentenceWithBlank.split('___')
 
 .option-btn {
   padding: 0.75rem 1rem;
-  border: 2px solid #d0d7de;
+  border: 2px solid var(--color-border);
   border-radius: 0;
-  background: #fff;
+  background: var(--color-surface);
   font-size: 1rem;
   font-family: inherit;
   cursor: pointer;

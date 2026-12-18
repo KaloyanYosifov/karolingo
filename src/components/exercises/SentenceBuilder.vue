@@ -304,7 +304,7 @@ defineExpose({ reset })
   font-weight: 600;
   border-radius: 0;
   border: 1.5px solid var(--color-primary);
-  background: white;
+  background: var(--color-surface);
   color: var(--color-primary);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -321,7 +321,7 @@ defineExpose({ reset })
 .drop-zone {
   min-height: 80px;
   background: var(--color-background);
-  border: 2px dashed #d0d7de;
+  border: 2px dashed var(--color-border);
   border-radius: 0;
   padding: 0.75rem;
   transition: border-color 0.2s;
@@ -354,7 +354,7 @@ defineExpose({ reset })
   gap: 0.5rem;
   min-height: 60px;
   padding: 0.5rem;
-  background: #fff;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0;
 }
@@ -370,7 +370,7 @@ defineExpose({ reset })
   width: 100%;
   padding: 0.85rem 1rem;
   font-size: 1.05rem;
-  border: 2px solid #d0d7de;
+  border: 2px solid var(--color-border);
   border-radius: 0;
   outline: none;
   transition: border-color 0.2s;
@@ -384,7 +384,7 @@ defineExpose({ reset })
 
 .free-text-input:disabled {
   background: var(--color-background);
-  color: #888;
+  color: var(--ink-faint);
 }
 
 /* ── Hint ── */
@@ -480,7 +480,7 @@ defineExpose({ reset })
 }
 
 .btn-hint {
-  background: white;
+  background: var(--color-surface);
   color: var(--color-primary);
   border: 1px solid var(--color-primary);
 }
