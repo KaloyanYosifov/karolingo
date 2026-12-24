@@ -7,7 +7,6 @@ import { agentPersonas } from '@/data/agentPersonas'
 import { useFlashcardStore } from './flashcard'
 import { useSettingsStore } from './settings'
 import { mapSetSerializer, reviveMapsAndSets } from './persistSerializer'
-import { apiPersist } from '@/services/api'
 
 const SUMMARY_TRIGGER = 40
 const MISTAKE_LOG_CAP = 100
@@ -248,7 +247,6 @@ export const useChatStore = defineStore(
         memory.mistakeLog.splice(0, memory.mistakeLog.length - MISTAKE_LOG_CAP)
       }
       useFlashcardStore().autoGenerateFromMistake(entry)
-      apiPersist('/api/mistakes', { ...entry, agentName: agents.value.get(agentId)?.name })
     }
 
     function getAgentMistakes(agentId: string): MistakeEntry[] {

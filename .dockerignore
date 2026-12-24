@@ -1,0 +1,16 @@
+.git
+node_modules
+dist
+coverage
+test-results
+.env
+.env.*
+server/data
+*.key
+*.crt
+*.pem
+docs
+specs
+.gitnexus
+.claude
+german-b1-backup-*.json

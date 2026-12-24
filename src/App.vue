@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref, onErrorCaptured } from 'vue'
+import { ref, computed, onErrorCaptured } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import SyncStatus from '@/components/common/SyncStatus.vue'
+import { voiceAvailable } from '@/services/capabilities'
 
 const route = useRoute()
 const appError = ref<string | null>(null)
@@ -21,7 +23,11 @@ const navItems = [
   { to: '/import', label: 'Import', icon: '📥' },
 ]
 // The mobile bottom bar has no room for more items; Home links to Speaking there.
-const sidebarItems = [...navItems.slice(0, 5), { to: '/speaking', label: 'Speaking', icon: '🗣️' }, ...navItems.slice(5)]
+const sidebarItems = computed(() =>
+  voiceAvailable.value
+    ? [...navItems.slice(0, 5), { to: '/speaking', label: 'Speaking', icon: '🗣️' }, ...navItems.slice(5)]
+    : navItems,
+)
 </script>
 
 <template>
@@ -29,7 +35,7 @@ const sidebarItems = [...navItems.slice(0, 5), { to: '/speaking', label: 'Speaki
     <nav class="sidebar">
       <div class="sidebar-brand">
         <span class="brand-mark"><i class="bm-dot"></i><i class="bm-sq"></i></span>
-        <span class="brand-text">DEUTSCH</span>
+        <span class="brand-text">KAROLINGO</span>
       </div>
       <ul class="nav-list">
         <li v-for="item in sidebarItems" :key="item.to">
@@ -52,6 +58,7 @@ const sidebarItems = [...navItems.slice(0, 5), { to: '/speaking', label: 'Speaki
     </nav>
 
     <main class="main-content">
+      <SyncStatus />
       <div v-if="appError" class="global-error-banner">
         <span>⚠ {{ appError }}</span>
         <button @click="appError = null">✕</button>

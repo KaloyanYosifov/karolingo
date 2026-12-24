@@ -1,0 +1,16 @@
+{
+  "name": "Karolingo",
+  "short_name": "Karolingo",
+  "description": "Practise German at B1 level: flashcards, phrases, AI chat, and speaking.",
+  "lang": "de",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2ece1",
+  "theme_color": "#16140f",
+  "icons": [
+    { "src": "/pwa-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/pwa-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/pwa-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

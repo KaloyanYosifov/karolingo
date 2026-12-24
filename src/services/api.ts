@@ -1,5 +1,15 @@
 import type { PronounceResponse } from '@/types'
 
+export class ApiError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
 // All requests go through the Vite dev proxy (see vite.config.ts) to the Bun server.
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const res = await fetch(path, {
@@ -11,7 +21,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   })
   if (!res.ok) {
     const err = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new Error(err.error ?? `${method} ${path} failed: ${res.status}`)
+    throw new ApiError(err.error ?? `${method} ${path} failed: ${res.status}`, res.status)
   }
   return res.json()
 }
@@ -26,19 +36,6 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
 
 export async function apiPut<T>(path: string, body: unknown): Promise<T> {
   return request<T>('PUT', path, body)
-}
-
-export async function apiDelete(path: string): Promise<void> {
-  const res = await fetch(path, { method: 'DELETE' })
-  if (!res.ok) throw new Error(`DELETE ${path} failed: ${res.status}`)
-}
-
-// Fire-and-forget persistence: the server DB is a best-effort mirror of
-// client state, so failures only warn instead of surfacing to the UI.
-export function apiPersist(path: string, body: unknown, method: 'POST' | 'PUT' = 'POST'): void {
-  void request(method, path, body).catch((err) => {
-    console.warn(`[persist] ${method} ${path}:`, err)
-  })
 }
 
 export async function apiTranscribe(blob: Blob, language?: string): Promise<string> {

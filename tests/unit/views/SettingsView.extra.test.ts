@@ -112,9 +112,14 @@ describe('SettingsView — additional branches', () => {
     expect(wrapper.text()).not.toContain('Custom')
   })
 
-  it('clears all data after a confirmed prompt', async () => {
+  it('removes the local keys except pre-sync copies and reloads after a confirmed prompt', async () => {
+    localStorage.clear()
+    localStorage.setItem('flashcard', '{}')
+    localStorage.setItem('sync:flashcard', '{"version":1,"dirty":false}')
+    localStorage.setItem('exercise', '{}')
+    localStorage.setItem('pre-sync:flashcard', '{"old":true}')
+    localStorage.setItem('pre-sync:chat', '{"old":true}')
     const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
-    const clearSpy = vi.spyOn(Storage.prototype, 'clear').mockImplementation(() => {})
     const reloadSpy = vi.fn<(...args: any[]) => any>()
     Object.defineProperty(window, 'location', {
       configurable: true,
@@ -122,17 +127,24 @@ describe('SettingsView — additional branches', () => {
     })
 
     const wrapper = mountView()
-    await wrapper.find('.btn-danger').trigger('click')
-    expect(confirmSpy).toHaveBeenCalled()
-    expect(clearSpy).toHaveBeenCalled()
+    const button = wrapper.find('.btn-danger')
+    expect(button.text()).toBe('Reset this browser')
+    await button.trigger('click')
+
+    expect(confirmSpy).toHaveBeenCalledWith(
+      'This removes the data in this browser and loads the saved copy from the server. Changes that are not saved yet are lost.',
+    )
+    expect(Object.keys(localStorage).sort()).toEqual(['pre-sync:chat', 'pre-sync:flashcard'])
+    expect(localStorage.getItem('pre-sync:flashcard')).toBe('{"old":true}')
     expect(reloadSpy).toHaveBeenCalled()
   })
 
-  it('does nothing when the clear-data prompt is cancelled', async () => {
+  it('does nothing when the reset prompt is cancelled', async () => {
+    localStorage.clear()
+    localStorage.setItem('flashcard', '{}')
     vi.spyOn(window, 'confirm').mockReturnValue(false)
-    const clearSpy = vi.spyOn(Storage.prototype, 'clear').mockImplementation(() => {})
     const wrapper = mountView()
     await wrapper.find('.btn-danger').trigger('click')
-    expect(clearSpy).not.toHaveBeenCalled()
+    expect(localStorage.getItem('flashcard')).toBe('{}')
   })
 })

@@ -1,6 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { apiPersist } from '@/services/api'
 import { usePhraseStore } from '@/stores/phrases'
 import type { ColloquialPhrase } from '@/types'
 
@@ -12,8 +11,6 @@ vi.mock('@/services/api', () => ({
   apiPersist: vi.fn<(...args: any[]) => any>(),
   apiTranscribe: vi.fn<(...args: any[]) => any>(() => Promise.resolve('')),
 }))
-
-const mockedApiPersist = vi.mocked(apiPersist)
 
 const seedPhrases: ColloquialPhrase[] = [
   {
@@ -85,16 +82,6 @@ describe('Phrase Store', () => {
     const bookmarked = store.getBookmarked()
     expect(bookmarked).toHaveLength(2)
     expect(bookmarked.map((p) => p.id).sort()).toEqual(['p-001', 'p-003'])
-  })
-
-  it('bookmarkPhrase persists the toggle on every call', () => {
-    const store = usePhraseStore()
-    store.loadPhrases(seedPhrases)
-    mockedApiPersist.mockClear()
-    store.bookmarkPhrase('p-001')
-    store.bookmarkPhrase('p-001')
-    expect(mockedApiPersist).toHaveBeenCalledTimes(2)
-    expect(mockedApiPersist).toHaveBeenCalledWith('/api/phrases/p-001/bookmark', {})
   })
 
   it('addPhrase appends a new phrase', () => {

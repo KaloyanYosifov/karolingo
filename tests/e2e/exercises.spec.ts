@@ -1,41 +1,19 @@
-import { test, expect, mockChat } from './fixtures'
+import { test, expect, mockChat, type StateServer } from './fixtures'
 import type { Page } from '@playwright/test'
 
 /**
  * The exercise session is randomized (sentence-build / reverse / match / fill-blank)
- * and the session size comes from the settings store, which hydrates from
- * GET /api/settings on init. We override that GET so the session size is
- * deterministic, which lets us complete whole sessions and reach the results page.
- *
- * Route precedence note: Playwright runs the most-recently-registered matching
- * handler first, so registering this AFTER the fixture's stubWrites (which falls
- * back GETs) means our handler wins for /api/settings.
+ * and the session size comes from the settings store. The settings snapshot in
+ * the state server fixes the session size, which lets us complete whole sessions
+ * and reach the results page.
  */
-async function stubSessionSize(page: Page, size: number): Promise<void> {
-  const settingsState = {
+function stubSessionSize(stateServer: StateServer, size: number): void {
+  stateServer.put('settings', {
     exerciseSessionSize: size,
     reviewRatio: 0,
     preferredCategories: [],
     correctionsEnabled: true,
-  }
-
-  // The settings store hydrates SYNCHRONOUSLY from the persisted localStorage
-  // entry (pinia-plugin-persistedstate, default key = store id "settings"),
-  // and ExerciseView.onMounted reads exerciseSessionSize immediately. Seed the
-  // persisted value before the app boots so startSession picks our size.
-  await page.addInitScript((state) => {
-    localStorage.setItem('settings', JSON.stringify(state))
-  }, settingsState)
-
-  // The store ALSO does an async GET /api/settings on init that overwrites the
-  // size; return the same small value so a late resolve can't bump it back.
-  await page.route('**/api/settings', async (route) => {
-    if (route.request().method() !== 'GET') return route.fallback()
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify({ ...settingsState, activeAgentId: 'herr-streng' }),
-    })
+    pronunciationTipsEnabled: true,
   })
 }
 
@@ -132,8 +110,8 @@ function headerProgress(page: Page) {
 }
 
 test.describe('Exercise flows', () => {
-  test('loads a session and renders progress 1 / N', async ({ page }) => {
-    await stubSessionSize(page, 6)
+  test('loads a session and renders progress 1 / N', async ({ page, stateServer }) => {
+    stubSessionSize(stateServer, 6)
     await page.goto('/exercises')
 
     await waitForExercise(page)
@@ -144,9 +122,9 @@ test.describe('Exercise flows', () => {
     await expect(page.locator('.progress-fill')).toBeAttached()
   })
 
-  test('progress bar advances after pressing Next', async ({ page }) => {
+  test('progress bar advances after pressing Next', async ({ page, stateServer }) => {
     await mockChat(page) // safe no-op in case a chat panel appears
-    await stubSessionSize(page, 6)
+    stubSessionSize(stateServer, 6)
     await page.goto('/exercises')
 
     await expect(headerProgress(page)).toHaveText('1 / 6')
@@ -157,9 +135,10 @@ test.describe('Exercise flows', () => {
 
   test('sentence builder: build wrong answer shows incorrect feedback + chat panel', async ({
     page,
+    stateServer,
   }) => {
     await mockChat(page)
-    await stubSessionSize(page, 12)
+    stubSessionSize(stateServer, 12)
     await page.goto('/exercises')
 
     // Loop through the session until a sentence-build / reverse exercise appears.
@@ -204,9 +183,9 @@ test.describe('Exercise flows', () => {
     }
   })
 
-  test('fill-blank: selecting an option shows feedback', async ({ page }) => {
+  test('fill-blank: selecting an option shows feedback', async ({ page, stateServer }) => {
     await mockChat(page)
-    await stubSessionSize(page, 12)
+    stubSessionSize(stateServer, 12)
     await page.goto('/exercises')
 
     let found = false
@@ -234,8 +213,8 @@ test.describe('Exercise flows', () => {
     await expect(page.locator('.option-btn.correct')).toHaveCount(1)
   })
 
-  test('word matcher: matching a pair applies matched styling', async ({ page }) => {
-    await stubSessionSize(page, 12)
+  test('word matcher: matching a pair applies matched styling', async ({ page, stateServer }) => {
+    stubSessionSize(stateServer, 12)
     await page.goto('/exercises')
 
     let found = false
@@ -269,9 +248,9 @@ test.describe('Exercise flows', () => {
     await expect(matcher.locator('.complete-message')).toBeVisible()
   })
 
-  test('completing a session navigates to results with a summary', async ({ page }) => {
+  test('completing a session navigates to results with a summary', async ({ page, stateServer }) => {
     await mockChat(page)
-    await stubSessionSize(page, 3)
+    stubSessionSize(stateServer, 3)
     await page.goto('/exercises')
 
     await expect(headerProgress(page)).toHaveText('1 / 3')
@@ -287,9 +266,9 @@ test.describe('Exercise flows', () => {
     await expect(page.locator('.stat')).toHaveCount(3) // Correct / Wrong / Total
   })
 
-  test('results page: actions navigate (New Session -> home)', async ({ page }) => {
+  test('results page: actions navigate (New Session -> home)', async ({ page, stateServer }) => {
     await mockChat(page)
-    await stubSessionSize(page, 2)
+    stubSessionSize(stateServer, 2)
     await page.goto('/exercises')
 
     await expect(headerProgress(page)).toHaveText('1 / 2')
@@ -303,8 +282,8 @@ test.describe('Exercise flows', () => {
     await expect(page).toHaveURL(/\/$/)
   })
 
-  test('Escape key on /exercises navigates home', async ({ page }) => {
-    await stubSessionSize(page, 5)
+  test('Escape key on /exercises navigates home', async ({ page, stateServer }) => {
+    stubSessionSize(stateServer, 5)
     await page.goto('/exercises')
 
     await waitForExercise(page)

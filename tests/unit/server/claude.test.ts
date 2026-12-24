@@ -113,3 +113,97 @@ describe('runClaude', () => {
     await expect(p).rejects.toBeInstanceOf(ClaudeError)
   })
 })
+
+describe('runClaude queue', () => {
+  function startThree(timeouts = [1000, 1000, 1000]) {
+    const children = [fakeChild(), fakeChild(), fakeChild()]
+    children.forEach((c) => spawn.mockReturnValueOnce(c))
+    const runs = timeouts.map((timeoutMs) =>
+      runClaude({ system: 'S', prompt: 'P', timeoutMs }).catch((e: unknown) => e),
+    )
+    return { children, runs }
+  }
+
+  function succeed(child: ReturnType<typeof fakeChild>) {
+    child.stdout.write(line({ type: 'result', is_error: false, result: 'ok' }))
+    child.emit('close', 0)
+  }
+
+  const flush = () => new Promise((r) => setTimeout(r, 0))
+
+  it('runs two processes and starts the third after one closes', async () => {
+    const { children, runs } = startThree()
+    expect(spawn).toHaveBeenCalledTimes(2)
+
+    succeed(children[0])
+    await runs[0]
+    await flush()
+    expect(spawn).toHaveBeenCalledTimes(3)
+
+    succeed(children[1])
+    succeed(children[2])
+    await expect(Promise.all(runs)).resolves.toEqual(['ok', 'ok', 'ok'])
+  })
+
+  it('starts the third process after one fails', async () => {
+    const { children, runs } = startThree()
+    expect(spawn).toHaveBeenCalledTimes(2)
+
+    children[1].emit('error', new Error('ENOENT'))
+    await expect(runs[1]).resolves.toBeInstanceOf(ClaudeError)
+    await flush()
+    expect(spawn).toHaveBeenCalledTimes(3)
+
+    succeed(children[0])
+    succeed(children[2])
+    await Promise.all(runs)
+  })
+
+  it('starts the third process after a timeout, and its timeout starts when it starts', async () => {
+    vi.useFakeTimers()
+    try {
+      const { children, runs } = startThree([30, 1000, 50])
+      expect(spawn).toHaveBeenCalledTimes(2)
+
+      await vi.advanceTimersByTimeAsync(31)
+      await expect(runs[0]).resolves.toMatchObject({ timedOut: true })
+      expect(spawn).toHaveBeenCalledTimes(3)
+
+      await vi.advanceTimersByTimeAsync(40)
+      expect(children[2].kill).not.toHaveBeenCalled()
+
+      await vi.advanceTimersByTimeAsync(20)
+      await expect(runs[2]).resolves.toMatchObject({ timedOut: true })
+      expect(children[2].kill).toHaveBeenCalled()
+
+      succeed(children[1])
+      await runs[1]
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+describe('runClaude environment', () => {
+  it('passes only the allowed variables to the child', async () => {
+    const saved = { ...process.env }
+    process.env.SECRET_TEST = 'nope'
+    process.env.PATH = '/usr/bin'
+    process.env.HOME = '/home/test'
+    process.env.CLAUDE_CODE_OAUTH_TOKEN = 'token'
+    try {
+      const child = fakeChild()
+      spawn.mockReturnValue(child)
+      const p = runClaude({ system: 'S', prompt: 'P', timeoutMs: 1000 })
+      child.stdout.write(line({ type: 'result', is_error: false, result: 'ok' }))
+      child.emit('close', 0)
+      await p
+
+      const env = (spawn.mock.calls[0][2] as { env: Record<string, string> }).env
+      expect(env).not.toHaveProperty('SECRET_TEST')
+      expect(env).toMatchObject({ PATH: '/usr/bin', HOME: '/home/test', CLAUDE_CODE_OAUTH_TOKEN: 'token' })
+    } finally {
+      process.env = saved
+    }
+  })
+})

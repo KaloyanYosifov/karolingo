@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ChatInput from '@/components/chat/ChatInput.vue'
+import { voiceAvailable } from '@/services/capabilities'
 
 vi.mock('@/services/api', () => ({
   apiTranscribe: vi.fn<(...args: any[]) => any>(),
@@ -84,5 +85,18 @@ describe('ChatInput', () => {
     await wrapper.vm.$nextTick()
     expect((wrapper.find('textarea').element as HTMLTextAreaElement).value).toBe('Gesprochener Text')
     expect(wrapper.find('.voice-error').exists()).toBe(false)
+  })
+
+  it('shows the microphone button when voice is available', () => {
+    expect(mount(ChatInput).find('.mic-btn').exists()).toBe(true)
+  })
+
+  it('hides the microphone button when voice is not available', () => {
+    voiceAvailable.value = false
+    try {
+      expect(mount(ChatInput).find('.mic-btn').exists()).toBe(false)
+    } finally {
+      voiceAvailable.value = true
+    }
   })
 })

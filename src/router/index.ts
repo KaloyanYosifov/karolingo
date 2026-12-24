@@ -1,4 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { voiceAvailable } from '@/services/capabilities'
+
+const requireVoice = () => (voiceAvailable.value ? true : { name: 'home' })
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -42,6 +45,7 @@ const router = createRouter({
       path: '/flashcards/:deckId/speak',
       name: 'flashcard-speak',
       component: () => import('../views/FlashcardSpeakView.vue'),
+      beforeEnter: requireVoice,
     },
     {
       path: '/flashcards/:deckId',
@@ -57,6 +61,7 @@ const router = createRouter({
       path: '/speaking',
       name: 'speaking',
       component: () => import('../views/SpeakingView.vue'),
+      beforeEnter: requireVoice,
     },
     {
       path: '/import',

@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import type { CorrectionPayload } from '@/types'
 import { chatCompletion, chatCompletionText, analyzeCorrections } from '@/services/llm'
-import { apiPersist } from '@/services/api'
 import { useChatStore } from '@/stores/chat'
 import { useSettingsStore } from '@/stores/settings'
 
@@ -24,7 +23,6 @@ vi.mock('@/services/llm', () => ({
 const mockedChatCompletion = vi.mocked(chatCompletion)
 const mockedChatCompletionText = vi.mocked(chatCompletionText)
 const mockedAnalyzeCorrections = vi.mocked(analyzeCorrections)
-const mockedApiPersist = vi.mocked(apiPersist)
 
 // Build an async generator that yields the given tokens.
 function streamOf(...tokens: string[]) {
@@ -107,18 +105,6 @@ describe('chatStore', () => {
     const memory = store.agentMemories.get('herr-streng')
     expect(memory!.mistakeLog).toHaveLength(1)
     expect(memory!.mistakeLog[0].correction).toBe('Ich gehe zur Schule')
-  })
-
-  it('addMistake persists with agentName in payload', () => {
-    const store = useChatStore()
-    mockedApiPersist.mockClear()
-    store.addMistake('herr-streng', {
-      mistake: 'x', correction: 'y', rule: 'z', category: 'grammar',
-    })
-    const call = mockedApiPersist.mock.calls.find((c) => c[0] === '/api/mistakes')
-    expect(call).toBeDefined()
-    const agentName = store.agents.get('herr-streng')!.name
-    expect((call![1] as { agentName?: string }).agentName).toBe(agentName)
   })
 
   it('addMistake caps the mistake log at 100 entries', () => {

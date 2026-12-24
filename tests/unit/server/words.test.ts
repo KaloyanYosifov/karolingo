@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createDbMock } from './dbMock'
 
 const mock = createDbMock()
-vi.mock('../../../server/db/index', () => ({ db: mock.db, ensureAgent: mock.ensureAgent }))
+vi.mock('../../../server/db/index', () => ({ db: mock.db }))
 
 const { handleWords } = await import('../../../server/routes/words')
 

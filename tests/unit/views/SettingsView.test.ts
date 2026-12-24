@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import SettingsView from '@/views/SettingsView.vue'
 import { useChatStore } from '@/stores/chat'
+import { voiceAvailable } from '@/services/capabilities'
 
 const router = createRouter({
   history: createMemoryHistory(),
@@ -40,5 +41,26 @@ describe('SettingsView — Agent Management', () => {
     const wrapper = mount(SettingsView, { global: { plugins: [router] } })
     const deleteBtn = wrapper.find('[data-testid="delete-agent-btn"]')
     expect(deleteBtn.exists()).toBe(true)
+  })
+})
+
+describe('SettingsView — voice capability', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('shows the Speaking Settings section when voice is available', () => {
+    const wrapper = mount(SettingsView, { global: { plugins: [router] } })
+    expect(wrapper.text()).toContain('Speaking Settings')
+  })
+
+  it('hides the Speaking Settings section when voice is not available', () => {
+    voiceAvailable.value = false
+    try {
+      const wrapper = mount(SettingsView, { global: { plugins: [router] } })
+      expect(wrapper.text()).not.toContain('Speaking Settings')
+    } finally {
+      voiceAvailable.value = true
+    }
   })
 })

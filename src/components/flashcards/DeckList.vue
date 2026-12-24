@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useFlashcardStore } from '@/stores/flashcard'
+import { voiceAvailable } from '@/services/capabilities'
 
 const emit = defineEmits<{
   open: [deckId: string]
@@ -57,6 +58,7 @@ function startSpeak(deckId: string) {
             @click.stop="startFrenzy(deck.id)"
           >Frenzy</button>
           <button
+            v-if="voiceAvailable"
             class="btn-speak"
             :disabled="(dueCounts.get(deck.id) ?? 0) === 0"
             @click.stop="startSpeak(deck.id)"

@@ -2,6 +2,7 @@
 import { ref, watch, nextTick, computed } from 'vue'
 import VoiceInputButton from './VoiceInputButton.vue'
 import { useVisualViewport } from '@/composables/useVisualViewport'
+import { voiceAvailable } from '@/services/capabilities'
 
 const props = defineProps<{ disabled?: boolean; prefillText?: string }>()
 
@@ -72,6 +73,7 @@ const wrapStyle = computed(() =>
         @input="autoResize"
       />
       <VoiceInputButton
+        v-if="voiceAvailable"
         :disabled="disabled"
         @transcript-ready="onTranscriptReady"
         @error="onVoiceError"

@@ -1,22 +1,7 @@
 import { EXTRACT_TIMEOUT_MS, EXTRACT_MAX_BODY_BYTES } from '../config'
 import { extractReadableContent } from '../utils/readability'
-import { json, jsonError, fetchWithTimeout, isAbortError } from '../utils/http'
-
-const BLOCKED_HOSTS = [
-  /^localhost$/i,
-  /^127\.\d+\.\d+\.\d+$/,
-  /^10\.\d+\.\d+\.\d+$/,
-  /^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/,
-  /^192\.168\.\d+\.\d+$/,
-  /^169\.254\.\d+\.\d+$/,
-  /^0\.0\.0\.0$/,
-  /^\[::1?\]$/,
-  /^metadata\.google\.internal$/i,
-]
-
-function isBlockedHost(hostname: string): boolean {
-  return BLOCKED_HOSTS.some((re) => re.test(hostname))
-}
+import { json, jsonError, isAbortError } from '../utils/http'
+import { publicFetch, BlockedAddressError } from '../utils/publicFetch'
 
 export async function handleExtract(req: Request): Promise<Response> {
   let body: { url?: string }
@@ -42,12 +27,8 @@ export async function handleExtract(req: Request): Promise<Response> {
     return jsonError('Only HTTP and HTTPS protocols are accepted', 400)
   }
 
-  if (isBlockedHost(parsed.hostname)) {
-    return jsonError('Requests to internal/private network addresses are not allowed', 403)
-  }
-
   try {
-    const response = await fetchWithTimeout(url, {
+    const response = await publicFetch(url, {
       headers: { 'User-Agent': 'GermanB1LearningApp/1.0' },
     }, EXTRACT_TIMEOUT_MS)
 
@@ -76,6 +57,9 @@ export async function handleExtract(req: Request): Promise<Response> {
       excerpt: result.excerpt,
     })
   } catch (err: unknown) {
+    if (err instanceof BlockedAddressError) {
+      return jsonError('Requests to internal/private network addresses are not allowed', 403)
+    }
     if (isAbortError(err)) {
       return jsonError('Request timeout', 502)
     }

@@ -1,4 +1,4 @@
-import { test as base, type Page } from '@playwright/test'
+import { test as base, type BrowserContext, type Page, type Route } from '@playwright/test'
 
 /**
  * Build an OpenAI-style SSE body for the streamed /api/chat responses
@@ -35,6 +35,8 @@ export function correctionJson(payload: {
  * Make the app hermetic for E2E:
  * - All mutating /api calls (POST/PUT/DELETE) are stubbed with success responses
  *   so test runs never write to the real dev database. GETs pass through.
+ * - /api/health reports voice as available, because the voice tests mock
+ *   transcription and the host can lack Whisper.
  * - /api/chat is NOT auto-stubbed here; tests opt in via mockChat()/mockChatOnce()
  *   for deterministic LLM behavior.
  */
@@ -43,6 +45,13 @@ export async function stubWrites(page: Page): Promise<void> {
     const req = route.request()
     const method = req.method()
     const url = req.url()
+    if (method === 'GET' && new URL(url).pathname === '/api/health') {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, voice: true }),
+      })
+    }
     if (method === 'GET' || url.includes('/api/chat')) {
       return route.fallback()
     }
@@ -89,10 +98,75 @@ export async function mockChat(
   })
 }
 
-/** Extends the base test: writes stubbed for every page in every test. */
-export const test = base.extend<{ page: Page }>({
-  page: async ({ page }, use) => {
+const STATE_KEYS = ['flashcard', 'chat', 'phrases', 'settings']
+
+/**
+ * In-memory copy of the /api/state routes, with the same version rules as the
+ * server. Without it, the app loads and saves the real development data.
+ */
+export class StateServer {
+  readonly snapshots = new Map<string, { version: number; data: string }>()
+  /** When true, each state request gets a 503. */
+  failing = false
+
+  /** Saves a snapshot as the next version, as another device does. */
+  put(key: string, state: unknown): void {
+    const version = (this.snapshots.get(key)?.version ?? 0) + 1
+    this.snapshots.set(key, { version, data: JSON.stringify(state) })
+  }
+
+  /** Parses a stored snapshot. Maps and Sets stay in their serialized form. */
+  read(key: string): unknown {
+    const snap = this.snapshots.get(key)
+    return snap ? JSON.parse(snap.data) : undefined
+  }
+
+  async attach(target: Page | BrowserContext): Promise<void> {
+    await target.route(
+      (url) => url.pathname === '/api/state' || url.pathname.startsWith('/api/state/'),
+      (route) => this.handle(route),
+    )
+  }
+
+  private async handle(route: Route): Promise<void> {
+    const json = (status: number, body: unknown) =>
+      route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
+    if (this.failing) return json(503, { error: 'Unavailable' })
+
+    const req = route.request()
+    const key = new URL(req.url()).pathname.split('/')[3]
+    if (key === undefined) {
+      const versions = Object.fromEntries([...this.snapshots].map(([k, s]) => [k, s.version]))
+      return json(200, versions)
+    }
+    if (!STATE_KEYS.includes(key)) return json(400, { error: 'Unknown state key' })
+
+    if (req.method() === 'GET') {
+      const snap = this.snapshots.get(key)
+      return snap ? json(200, snap) : json(404, { error: 'No snapshot' })
+    }
+    const { baseVersion, data } = req.postDataJSON() as { baseVersion: unknown; data: unknown }
+    if (typeof baseVersion !== 'number' || !Number.isInteger(baseVersion) || baseVersion < 0) {
+      return json(400, { error: 'baseVersion must be a non-negative integer' })
+    }
+    if (typeof data !== 'string') return json(400, { error: 'data must be a JSON string' })
+    const current = this.snapshots.get(key)?.version ?? 0
+    if (baseVersion !== current) return json(409, { error: 'Version conflict', version: current })
+    this.snapshots.set(key, { version: current + 1, data })
+    return json(200, { version: current + 1 })
+  }
+}
+
+/** Extends the base test: writes stubbed and a fresh state server for every page. */
+export const test = base.extend<{ page: Page; stateServer: StateServer }>({
+  // Playwright requires an object pattern as the first argument of a fixture.
+  // oxlint-disable-next-line no-empty-pattern
+  stateServer: async ({}, use) => {
+    await use(new StateServer())
+  },
+  page: async ({ page, stateServer }, use) => {
     await stubWrites(page)
+    await stateServer.attach(page)
     await use(page)
   },
 })

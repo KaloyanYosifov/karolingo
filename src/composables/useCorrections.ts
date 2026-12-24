@@ -1,6 +1,5 @@
 import { ref } from 'vue'
 import type { CorrectionError, CorrectionPayload, CorrectionCategory } from '@/types'
-import { apiPersist } from '@/services/api'
 
 interface SessionErrorEntry {
   messageTimestamp: string
@@ -20,14 +19,6 @@ export function useCorrections() {
       if (sessionErrorLog.value.length >= SESSION_LOG_CAP) break
       sessionErrorLog.value.push({ messageTimestamp: message.timestamp, error })
     }
-
-    apiPersist('/api/corrections', {
-      timestamp: message.timestamp,
-      messageContent: message.content,
-      agentId: message.agentId,
-      role: 'user',
-      payload,
-    })
   }
 
   function getErrorsByCategory(): Record<CorrectionCategory, SessionErrorEntry[]> {

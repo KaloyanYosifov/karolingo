@@ -22,7 +22,7 @@ services:
       - api_data:/app/server/data
     command: sh -c "bun install && bun run server/index.ts"
     healthcheck:
-      test: ["CMD", "bun", "-e", "fetch('http://localhost:3001/api/settings').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      test: ["CMD", "bun", "-e", "fetch('http://localhost:3001/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 5s
       timeout: 5s
       retries: 30

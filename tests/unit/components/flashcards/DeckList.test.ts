@@ -3,6 +3,7 @@ import { setActivePinia, createPinia } from 'pinia'
 import { mount } from '@vue/test-utils'
 import DeckList from '@/components/flashcards/DeckList.vue'
 import { useFlashcardStore } from '@/stores/flashcard'
+import { voiceAvailable } from '@/services/capabilities'
 
 vi.mock('@/services/api', () => ({
   apiGet: vi.fn<(...args: any[]) => any>(() => Promise.resolve({})),
@@ -96,5 +97,17 @@ describe('DeckList', () => {
     store.createDeck({ name: 'Empty' })
     const wrapper = mount(DeckList)
     expect((wrapper.find('.btn-speak').element as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('hides the Speak button when voice is not available', () => {
+    seedDue()
+    voiceAvailable.value = false
+    try {
+      const wrapper = mount(DeckList)
+      expect(wrapper.find('.btn-speak').exists()).toBe(false)
+      expect(wrapper.find('.btn-frenzy').exists()).toBe(true)
+    } finally {
+      voiceAvailable.value = true
+    }
   })
 })

@@ -3,6 +3,8 @@ import { ref, computed } from 'vue'
 import { useSettingsStore } from '@/stores/settings'
 import { useChatStore } from '@/stores/chat'
 import AgentEditor from '@/components/chat/AgentEditor.vue'
+import BackupPanel from '@/components/settings/BackupPanel.vue'
+import { voiceAvailable } from '@/services/capabilities'
 
 const settingsStore = useSettingsStore()
 const chatStore = useChatStore()
@@ -40,9 +42,14 @@ function onAgentSaved() {
   showAgentEditor.value = false
 }
 
-function clearAllData() {
-  if (confirm('Are you sure? This will erase all your progress, flashcards, and settings.')) {
-    localStorage.clear()
+const RESET_TEXT =
+  'This removes the data in this browser and loads the saved copy from the server. Changes that are not saved yet are lost.'
+
+function resetBrowser() {
+  if (confirm(RESET_TEXT)) {
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith('pre-sync:')) localStorage.removeItem(key)
+    }
     window.location.reload()
   }
 }
@@ -93,7 +100,7 @@ function clearAllData() {
       </div>
     </section>
 
-    <section class="settings-section">
+    <section v-if="voiceAvailable" class="settings-section">
       <h2>Speaking Settings</h2>
       <div class="setting-row toggle-row">
         <label for="pron-tips">Pronunciation coaching tips</label>
@@ -149,8 +156,9 @@ function clearAllData() {
 
     <section class="settings-section danger-zone">
       <h2>Data Management</h2>
-      <button class="btn-danger" @click="clearAllData">Clear All Data</button>
-      <p class="danger-note">This will permanently erase all progress, flashcards, and settings.</p>
+      <BackupPanel />
+      <button class="btn-danger" @click="resetBrowser">Reset this browser</button>
+      <p class="danger-note">{{ RESET_TEXT }}</p>
     </section>
   </div>
 </template>

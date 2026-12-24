@@ -54,6 +54,29 @@ interface CliEvent {
   event?: { type?: string; delta?: { type?: string; text?: string } }
 }
 
+const MAX_ACTIVE = 2
+const CHILD_ENV_KEYS = [
+  'PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'TMPDIR', 'LANG',
+  'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY', 'DISABLE_AUTOUPDATER',
+]
+
+let active = 0
+const waiting: Array<() => void> = []
+
+function release() {
+  active--
+  waiting.shift()?.()
+}
+
+function childEnv(): Record<string, string> {
+  const env: Record<string, string> = {}
+  for (const key of CHILD_ENV_KEYS) {
+    const value = process.env[key]
+    if (value !== undefined) env[key] = value
+  }
+  return env
+}
+
 interface RunOptions {
   system: string
   prompt: string
@@ -65,6 +88,7 @@ interface RunOptions {
  * Runs one headless Claude Code turn with no tools, MCP servers, plugins or
  * hooks. Auth comes from CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`),
  * ANTHROPIC_API_KEY, or the local Claude Code login. Resolves with the full text.
+ * At most two processes run at a time; other requests wait in order.
  */
 export function runClaude({ system, prompt, timeoutMs, onText }: RunOptions): Promise<string> {
   const args = [
@@ -82,7 +106,23 @@ export function runClaude({ system, prompt, timeoutMs, onText }: RunOptions): Pr
   ]
 
   return new Promise((resolve, reject) => {
-    const child = spawn(CLAUDE_BIN, args, { cwd: tmpdir(), env: process.env })
+    const start = () => {
+      active++
+      runProcess(args, prompt, timeoutMs, onText).then(resolve, reject).finally(release)
+    }
+    if (active < MAX_ACTIVE) start()
+    else waiting.push(start)
+  })
+}
+
+function runProcess(
+  args: string[],
+  prompt: string,
+  timeoutMs: number,
+  onText?: (text: string) => void,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(CLAUDE_BIN, args, { cwd: tmpdir(), env: childEnv() })
     let settled = false
     let stdoutBuf = ''
     let stderr = ''

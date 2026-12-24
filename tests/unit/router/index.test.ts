@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import router from '@/router'
+import { voiceAvailable } from '@/services/capabilities'
 
 describe('router', () => {
   it('resolves the named home route', () => {
@@ -79,5 +80,28 @@ describe('router', () => {
       expect(comp).toBeTruthy()
       expect(typeof comp).not.toBe('function')
     }
+  })
+
+  it('redirects the voice routes to Home when voice is not available', async () => {
+    await router.isReady()
+    voiceAvailable.value = false
+    try {
+      await router.push('/settings')
+      await router.push('/speaking')
+      expect(router.currentRoute.value.name).toBe('home')
+      await router.push('/settings')
+      await router.push('/flashcards/deck-1/speak')
+      expect(router.currentRoute.value.name).toBe('home')
+    } finally {
+      voiceAvailable.value = true
+    }
+  })
+
+  it('opens the voice routes when voice is available', async () => {
+    await router.isReady()
+    await router.push('/speaking')
+    expect(router.currentRoute.value.name).toBe('speaking')
+    await router.push('/flashcards/deck-1/speak')
+    expect(router.currentRoute.value.name).toBe('flashcard-speak')
   })
 })

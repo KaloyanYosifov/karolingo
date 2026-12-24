@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import type { Flashcard, FlashcardDeck, MistakeEntry, Word, ColloquialPhrase } from '@/types'
 import { sm2, isDue, dueCutoffMs } from '@/services/spacedRepetition'
 import { mapSetSerializer, reviveMapsAndSets } from './persistSerializer'
-import { apiPersist, apiDelete } from '@/services/api'
 
 const SEED_VERSION = 2
 const SEED_DECK_NAMES = ['Everyday Verbs', 'Colloquial Phrases', 'Essential Vocabulary']
@@ -35,7 +34,6 @@ export const useFlashcardStore = defineStore(
         createdAt: new Date().toISOString(),
       }
       decks.value.set(deck.id, deck)
-      apiPersist('/api/flashcards/decks', deck)
       return deck
     }
 
@@ -44,8 +42,6 @@ export const useFlashcardStore = defineStore(
       for (const [id, card] of cards.value) {
         if (card.deckId === deckId) cards.value.delete(id)
       }
-      // Server cascades the deck's cards via FK
-      void apiDelete(`/api/flashcards/decks/${deckId}`).catch(() => {})
     }
 
     function buildCard(opts: {
@@ -73,13 +69,11 @@ export const useFlashcardStore = defineStore(
     function addCard(opts: Parameters<typeof buildCard>[0]): Flashcard {
       const card = buildCard(opts)
       cards.value.set(card.id, card)
-      apiPersist('/api/flashcards', card)
       return card
     }
 
     function deleteCard(cardId: string) {
       cards.value.delete(cardId)
-      void apiDelete(`/api/flashcards/${cardId}`).catch(() => {})
     }
 
     function reviewCard(cardId: string, quality: number) {
@@ -87,12 +81,6 @@ export const useFlashcardStore = defineStore(
       if (!card) return
       const updated = sm2(card, quality)
       cards.value.set(cardId, updated)
-      apiPersist(`/api/flashcards/${cardId}`, {
-        interval: updated.interval,
-        repetition: updated.repetition,
-        efactor: updated.efactor,
-        dueDate: updated.dueDate,
-      }, 'PUT')
     }
 
     function getDueCards(deckId: string): Flashcard[] {
@@ -146,13 +134,9 @@ export const useFlashcardStore = defineStore(
         .map(([id]) => id)
       toDelete.forEach(deleteDeck)
 
-      // Hundreds of cards get seeded at once, so they are persisted with a
-      // single batch request instead of one POST per card.
-      const seeded: Flashcard[] = []
       const seedCard = (opts: Parameters<typeof buildCard>[0]) => {
         const card = buildCard(opts)
         cards.value.set(card.id, card)
-        seeded.push(card)
       }
 
       const verbDeck = createDeck({
@@ -188,7 +172,6 @@ export const useFlashcardStore = defineStore(
         seedCard({ front: word.german, back: word.english, deckId: vocabDeck.id, sourceType: 'auto-word', sourceId: word.id })
       }
 
-      apiPersist('/api/flashcards/batch', seeded)
       seededVersion.value = SEED_VERSION
     }
 

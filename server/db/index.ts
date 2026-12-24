@@ -2,7 +2,7 @@ import { Database } from 'bun:sqlite'
 import { mkdirSync } from 'fs'
 import { join } from 'path'
 
-const DATA_DIR = join(import.meta.dir, '..', 'data')
+const DATA_DIR = process.env.DATA_DIR ?? join(import.meta.dir, '..', 'data')
 mkdirSync(DATA_DIR, { recursive: true })
 
 const DB_PATH = join(DATA_DIR, 'app.db')
@@ -72,96 +72,6 @@ db.run(`
   )
 `)
 
-// Flashcard decks
-db.run(`
-  CREATE TABLE IF NOT EXISTS flashcard_decks (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    description TEXT,
-    is_auto_generated INTEGER DEFAULT 0,
-    created_at TEXT DEFAULT (datetime('now'))
-  )
-`)
-
-// Flashcards
-db.run(`
-  CREATE TABLE IF NOT EXISTS flashcards (
-    id TEXT PRIMARY KEY,
-    front TEXT NOT NULL,
-    back TEXT NOT NULL,
-    deck_id TEXT REFERENCES flashcard_decks(id) ON DELETE CASCADE,
-    interval REAL DEFAULT 0,
-    repetition INTEGER DEFAULT 0,
-    efactor REAL DEFAULT 2.5,
-    due_date TEXT,
-    source_type TEXT DEFAULT 'manual',
-    source_id TEXT,
-    created_at TEXT DEFAULT (datetime('now'))
-  )
-`)
-
-// Agents
-db.run(`
-  CREATE TABLE IF NOT EXISTS agents (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    persona TEXT,
-    avatar TEXT,
-    is_default INTEGER DEFAULT 0,
-    created_at TEXT DEFAULT (datetime('now'))
-  )
-`)
-
-// Messages
-db.run(`
-  CREATE TABLE IF NOT EXISTS messages (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    agent_id TEXT REFERENCES agents(id) ON DELETE CASCADE,
-    role TEXT NOT NULL,
-    content TEXT NOT NULL,
-    timestamp TEXT,
-    corrections_status TEXT
-  )
-`)
-
-// Correction payloads
-db.run(`
-  CREATE TABLE IF NOT EXISTS correction_payloads (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    message_id INTEGER REFERENCES messages(id) ON DELETE CASCADE,
-    has_errors INTEGER DEFAULT 0,
-    overall_feedback TEXT DEFAULT ''
-  )
-`)
-
-// Correction errors
-db.run(`
-  CREATE TABLE IF NOT EXISTS correction_errors (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    payload_id INTEGER REFERENCES correction_payloads(id) ON DELETE CASCADE,
-    original TEXT,
-    corrected TEXT,
-    explanation TEXT,
-    category TEXT,
-    start_index INTEGER,
-    end_index INTEGER
-  )
-`)
-
-// Mistakes
-db.run(`
-  CREATE TABLE IF NOT EXISTS mistakes (
-    id TEXT PRIMARY KEY,
-    agent_id TEXT REFERENCES agents(id) ON DELETE CASCADE,
-    mistake TEXT NOT NULL,
-    correction TEXT NOT NULL,
-    rule TEXT,
-    category TEXT,
-    timestamp TEXT,
-    reviewed_count INTEGER DEFAULT 0
-  )
-`)
-
 // Exercise progress
 db.run(`
   CREATE TABLE IF NOT EXISTS exercise_progress (
@@ -198,26 +108,13 @@ db.run(`
   )
 `)
 
-// Settings
+// Store snapshots
 db.run(`
-  CREATE TABLE IF NOT EXISTS settings (
-    id INTEGER PRIMARY KEY DEFAULT 1,
-    exercise_session_size INTEGER DEFAULT 10,
-    review_ratio REAL DEFAULT 0.3,
-    preferred_categories TEXT,
-    active_agent_id TEXT DEFAULT 'herr-streng',
-    corrections_enabled INTEGER DEFAULT 1
+  CREATE TABLE IF NOT EXISTS state_snapshots (
+    key TEXT NOT NULL,
+    version INTEGER NOT NULL,
+    data TEXT NOT NULL,
+    saved_at TEXT NOT NULL,
+    PRIMARY KEY (key, version)
   )
 `)
-
-db.run(`INSERT OR IGNORE INTO settings(id) VALUES(1)`)
-
-// Agents are managed client-side; make sure a row exists before
-// inserting anything that references agents(id). When the client sends the
-// agent's display name, store it so the row isn't just an id stub.
-export function ensureAgent(agentId: string, name?: string) {
-  db.prepare('INSERT OR IGNORE INTO agents (id, name) VALUES (?, ?)').run(agentId, name ?? agentId)
-  if (name) {
-    db.prepare('UPDATE agents SET name = ? WHERE id = ?').run(name, agentId)
-  }
-}

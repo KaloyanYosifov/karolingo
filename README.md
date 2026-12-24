@@ -15,8 +15,47 @@ All AI features (chat, corrections, word lookup, import, pronunciation tips) go 
 request is one plain model call. Set `LLM_MODEL` and `LLM_EFFORT` in `.env` to change
 the model or the speed.
 
-Voice input and speaking scores use `mlx_whisper` (Apple Silicon). Install it with
-`uv tool install mlx-whisper`. The first run downloads the speech model.
+Voice input and speaking scores use `mlx_whisper`, so they work only on a Mac with Apple
+Silicon. Install it with `uv tool install mlx-whisper`. The first run downloads the speech
+model. If the server cannot find `mlx_whisper`, `/api/health` reports `voice: false` and
+the app hides the microphone, the Speak buttons and the Speaking pages.
+
+## Saved data
+
+The browser keeps the flashcard, chat, phrases and settings stores in `localStorage` and
+sends each store to the server as one JSON snapshot. The server keeps the snapshots in the
+`state_snapshots` table of `app.db`. A save from an old version gets `409`, and the server
+copy wins. For each store, the server keeps the last snapshot of each day for 30 days.
+
+The server keeps `app.db` in `DATA_DIR`. Without `DATA_DIR`, it uses `server/data`.
+
+### Export and import
+
+In Settings, "Export backup" downloads all four stores as one `german-b1-backup-<date>.json` file.
+"Import and replace" reads such a file and replaces the data on all devices.
+
+### Restore an older snapshot
+
+1. List the snapshots of a store: `bun server/scripts/restoreState.ts flashcard`
+2. Save one of them again as the newest version: `bun server/scripts/restoreState.ts flashcard <version>`
+
+The keys are `flashcard`, `chat`, `phrases` and `settings`. Set the same `DATA_DIR` as the server.
+
+## Production image
+
+The image serves the built app and the API on port 3001, and contains the Claude CLI.
+
+```sh
+docker buildx build --platform linux/arm64 -t karolingo:test --load .
+```
+
+The image sets these variables:
+
+- `STATIC_DIR=/app/dist`: the server sends the built app for each path outside `/api/`.
+  Without `STATIC_DIR`, the server answers only `/api/` and Vite serves the app.
+- `DATA_DIR=/data`: mount a volume here.
+
+The image has no Whisper, so voice features are hidden.
 
 This template should help get you started developing with Vue 3 in Vite.
 
@@ -63,6 +102,14 @@ bun run build
 
 ```sh
 bun test:unit
+```
+
+### Run Server Tests with `bun test`
+
+The tests in `tests/bun` need `bun:sqlite` and `Bun.file`, so Vitest does not run them.
+
+```sh
+bun run test:server
 ```
 
 ### Lint with [ESLint](https://eslint.org/)

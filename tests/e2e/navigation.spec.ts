@@ -15,7 +15,7 @@ test.describe('app shell navigation', () => {
     await page.waitForLoadState('networkidle')
 
     // Home is the landing view.
-    await expect(page.getByRole('heading', { name: /German B1 Learning/i })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /Guten Tag/ })).toBeVisible()
 
     const sidebar = page.locator('.sidebar')
     await expect(sidebar).toBeVisible()
@@ -53,7 +53,7 @@ test.describe('app shell navigation', () => {
     // Back Home
     await sidebar.getByRole('link', { name: /Home/i }).click()
     await expect(page).toHaveURL(/\/$/)
-    await expect(page.getByRole('heading', { name: /German B1 Learning/i })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: /Guten Tag/ })).toBeVisible()
   })
 
   test('marks the current route as active in the sidebar', async ({ page }) => {

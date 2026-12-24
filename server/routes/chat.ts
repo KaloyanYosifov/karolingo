@@ -85,5 +85,5 @@ export async function handleChat(req: Request): Promise<Response> {
 function claudeErrorResponse(err: unknown): Response {
   if (err instanceof ClaudeError && err.timedOut) return jsonError('LLM timeout', 504)
   console.error('[chat]', err)
-  return jsonError(err instanceof Error ? err.message : 'LLM unavailable', 502)
+  return jsonError('LLM unavailable', 502)
 }

@@ -6,6 +6,7 @@ import HomeView from '@/views/HomeView.vue'
 import { useExerciseStore } from '@/stores/exercise'
 import { useFlashcardStore } from '@/stores/flashcard'
 import { useSpeakingStore } from '@/stores/speaking'
+import { voiceAvailable } from '@/services/capabilities'
 import type { SessionSummary } from '@/types'
 
 vi.mock('@/services/api')
@@ -116,5 +117,18 @@ describe('HomeView', () => {
     await chatLink!.trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/chat')
+  })
+
+  it('hides the speaking card when voice is not available', async () => {
+    voiceAvailable.value = false
+    try {
+      const router = makeRouter()
+      router.push('/')
+      await router.isReady()
+      const wrapper = mount(HomeView, { global: { plugins: [router] } })
+      expect(wrapper.findAll('.link-card').some((l) => l.text().includes('Speaking'))).toBe(false)
+    } finally {
+      voiceAvailable.value = true
+    }
   })
 })

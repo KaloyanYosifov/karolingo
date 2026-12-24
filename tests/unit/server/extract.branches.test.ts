@@ -1,5 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { handleExtract } from '../../../server/routes/extract'
+
+const { lookup } = vi.hoisted(() => ({
+  lookup: vi.fn<(host: string) => Promise<{ address: string; family: number }[]>>(async (host) => {
+    const private4: Record<string, string> = {
+      localhost: '127.0.0.1',
+      'metadata.google.internal': '169.254.169.254',
+      'internal.example': '10.43.0.10',
+    }
+    return [{ address: private4[host] ?? '93.184.216.34', family: 4 }]
+  }),
+}))
+vi.mock('node:dns', () => ({ default: { promises: { lookup } }, promises: { lookup } }))
 import { EXTRACT_MAX_BODY_BYTES } from '../../../server/config'
 
 function makeRequest(body: unknown): Request {
@@ -30,6 +42,24 @@ describe('handleExtract — additional branches', () => {
   it('returns 403 for cloud metadata host', async () => {
     const res = await handleExtract(makeRequest({ url: 'http://metadata.google.internal/' }))
     expect(res.status).toBe(403)
+  })
+
+  it('returns 403 without a request when the name resolves to a private address', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const res = await handleExtract(makeRequest({ url: 'http://internal.example/admin' }))
+    expect(res.status).toBe(403)
+    const data = await res.json()
+    expect(data.error).toMatch(/internal\/private/i)
+    expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  it('returns 403 when a public page redirects to a private address', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(null, { status: 302, headers: { Location: 'http://internal.example/' } }),
+    )
+    const res = await handleExtract(makeRequest({ url: 'https://example.com/r' }))
+    expect(res.status).toBe(403)
+    expect(fetchSpy).toHaveBeenCalledTimes(1)
   })
 
   it('returns 400 for invalid JSON body', async () => {

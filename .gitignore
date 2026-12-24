@@ -51,7 +51,10 @@ __screenshots__/
 
 # Dev HTTPS certs (e.g. tailscale cert output)
 *.crt
-key
+*.key
 *.pem
 docs/specs
 docs/plans
+
+# Exported learning data
+german-b1-backup-*.json

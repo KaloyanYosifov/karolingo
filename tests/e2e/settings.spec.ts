@@ -1,28 +1,25 @@
-import { test, expect } from './fixtures'
+import { test, expect, type StateServer } from './fixtures'
 
 /**
  * /settings — exercise controls, corrections toggle, preferred categories.
  *
- * The settings store hydrates from localStorage (pinia persist) on init and
- * then calls loadFromApi() (GET /api/settings) which would override the
- * persisted values with whatever sits in the dev DB. To assert genuine
- * localStorage persistence we stub that GET to fail, which makes the store
- * fall back to its persisted (localStorage) state — see settings store
- * loadFromApi() catch branch. PUT writes are already swallowed by the fixture.
+ * The state server of the fixture starts with a settings snapshot, so the
+ * tests do not depend on the development data.
  */
 
-async function stubSettingsGet(page: import('@playwright/test').Page) {
-  await page.route('**/api/settings', async (route) => {
-    if (route.request().method() === 'GET') {
-      return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' })
-    }
-    return route.fallback()
+function putSettings(stateServer: StateServer) {
+  stateServer.put('settings', {
+    exerciseSessionSize: 10,
+    reviewRatio: 0.3,
+    preferredCategories: [],
+    correctionsEnabled: true,
+    pronunciationTipsEnabled: true,
   })
 }
 
 test.describe('settings view', () => {
-  test('changing the session size slider updates the displayed value', async ({ page }) => {
-    await stubSettingsGet(page)
+  test('changing the session size slider updates the displayed value', async ({ page, stateServer }) => {
+    putSettings(stateServer)
     await page.goto('/settings')
     await page.waitForLoadState('networkidle')
 
@@ -34,8 +31,8 @@ test.describe('settings view', () => {
     await expect(sessionRow.locator('strong')).toHaveText('20')
   })
 
-  test('changing the review ratio slider updates the displayed percentage', async ({ page }) => {
-    await stubSettingsGet(page)
+  test('changing the review ratio slider updates the displayed percentage', async ({ page, stateServer }) => {
+    putSettings(stateServer)
     await page.goto('/settings')
     await page.waitForLoadState('networkidle')
 
@@ -45,8 +42,8 @@ test.describe('settings view', () => {
     await expect(ratioRow.locator('strong')).toHaveText('50%')
   })
 
-  test('toggling a preferred category chip flips its active state', async ({ page }) => {
-    await stubSettingsGet(page)
+  test('toggling a preferred category chip flips its active state', async ({ page, stateServer }) => {
+    putSettings(stateServer)
     await page.goto('/settings')
     await page.waitForLoadState('networkidle')
 
@@ -58,10 +55,10 @@ test.describe('settings view', () => {
     await expect(chip).not.toHaveClass(/active/)
   })
 
-  test('corrections toggle persists (exercised via the chat header control)', async ({ page }) => {
+  test('corrections toggle persists (exercised via the chat header control)', async ({ page, stateServer }) => {
     // The corrections setting lives in the same store; its visible toggle is the
     // chat header button. Verify it flips and survives a reload via localStorage.
-    await stubSettingsGet(page)
+    putSettings(stateServer)
     await page.goto('/chat')
     await page.waitForLoadState('networkidle')
 
@@ -75,8 +72,8 @@ test.describe('settings view', () => {
     await expect(page.locator('.corrections-toggle-btn')).toContainText(/Corrections OFF/i)
   })
 
-  test('session size, review ratio and category persist across reload', async ({ page }) => {
-    await stubSettingsGet(page)
+  test('session size, review ratio and category persist across reload', async ({ page, stateServer }) => {
+    putSettings(stateServer)
     await page.goto('/settings')
     await page.waitForLoadState('networkidle')
 

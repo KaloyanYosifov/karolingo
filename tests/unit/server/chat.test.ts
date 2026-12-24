@@ -81,11 +81,15 @@ describe('handleChat', () => {
     expect(body.trim().endsWith('data: [DONE]')).toBe(true)
   })
 
-  it('returns an HTTP error when a stream fails before the first token', async () => {
-    runClaude.mockRejectedValue(new ClaudeError('Not logged in'))
+  it('returns a general error when a stream fails before the first token', async () => {
+    const err = new ClaudeError('Not logged in')
+    runClaude.mockRejectedValue(err)
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
     const res = await handleChat(makeRequest({ messages: userMsg, stream: true }))
     expect(res.status).toBe(502)
-    expect((await res.json()).error).toMatch(/not logged in/i)
+    expect((await res.json()).error).toBe('LLM unavailable')
+    expect(log).toHaveBeenCalledWith('[chat]', err)
+    log.mockRestore()
   })
 
   it('returns 504 when Claude times out', async () => {

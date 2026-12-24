@@ -46,6 +46,11 @@ export type WhisperResponse =
   | { ok: true; result: WhisperResult }
   | { ok: false; status: number; error: string }
 
+/** Reports if the mlx_whisper command is on the PATH. */
+export function whisperAvailable(): boolean {
+  return Bun.which('mlx_whisper') !== null
+}
+
 /** Validate a multipart audio upload shared by /api/transcribe and /api/pronounce. */
 export async function parseAudioRequest(req: Request): Promise<ParseResult> {
   const contentType = req.headers.get('content-type') ?? ''

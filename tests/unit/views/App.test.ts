@@ -3,6 +3,8 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { setActivePinia, createPinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import App from '@/App.vue'
+import { syncStatus } from '@/services/stateSync'
+import { voiceAvailable } from '@/services/capabilities'
 
 const stub = { template: '<div />' }
 
@@ -56,6 +58,32 @@ describe('App', () => {
     const practiceLink = wrapper.findAll('.nav-link').find((l) => l.text().includes('Practice'))
     expect(homeLink?.classes()).not.toContain('active')
     expect(practiceLink?.classes()).toContain('active')
+  })
+
+  it('shows the sync status in the main content', async () => {
+    syncStatus.failed = true
+    const router = makeRouter()
+    router.push('/')
+    await router.isReady()
+    const wrapper = mount(App, { global: { plugins: [router] } })
+    expect(wrapper.find('.main-content').text()).toContain('Not saved')
+    syncStatus.failed = false
+  })
+
+  it('shows the Speaking sidebar item only when voice is available', async () => {
+    const router = makeRouter()
+    router.push('/')
+    await router.isReady()
+    const hasSpeaking = (w: ReturnType<typeof mount>) =>
+      w.findAll('.sidebar .nav-link').some((l) => l.text().includes('Speaking'))
+    expect(hasSpeaking(mount(App, { global: { plugins: [router] } }))).toBe(true)
+
+    voiceAvailable.value = false
+    try {
+      expect(hasSpeaking(mount(App, { global: { plugins: [router] } }))).toBe(false)
+    } finally {
+      voiceAvailable.value = true
+    }
   })
 
   it('shows and dismisses a captured child error', async () => {

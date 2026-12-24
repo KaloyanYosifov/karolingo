@@ -17,7 +17,6 @@ export interface DbMock {
     prepare: ReturnType<typeof vi.fn>
     transaction: ReturnType<typeof vi.fn>
   }
-  ensureAgent: ReturnType<typeof vi.fn>
   /** All prepared SQL strings, in order. */
   prepared: string[]
   /** Records of .run() invocations keyed by SQL substring match. */
@@ -86,7 +85,6 @@ export function createDbMock(): DbMock {
 
   return {
     db: { prepare, transaction },
-    ensureAgent: vi.fn<(...args: any[]) => any>(),
     prepared,
     runs,
     onGet: (match, value) => getHandlers.push({ match, value }),

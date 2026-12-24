@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useExerciseStore } from '@/stores/exercise'
 import { useFlashcardStore } from '@/stores/flashcard'
 import { useSpeakingStore } from '@/stores/speaking'
+import { voiceAvailable } from '@/services/capabilities'
 import wordsData from '@/data/words.json'
 import phrasesData from '@/data/phrases.json'
 import type { Word, ColloquialPhrase } from '@/types'
@@ -90,7 +91,7 @@ function startPractice() {
           <span class="link-badge badge-yellow">💡</span>
           <span>Browse Phrases</span>
         </button>
-        <button class="link-card" @click="router.push('/speaking')">
+        <button v-if="voiceAvailable" class="link-card" @click="router.push('/speaking')">
           <span class="link-badge badge-red">🗣️</span>
           <span>{{ speakingDue > 0 ? `Speaking · ${speakingDue} due` : 'Speaking Practice' }}</span>
         </button>

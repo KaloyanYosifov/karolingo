@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { apiGet, apiPost, apiPut, apiDelete, apiPersist, apiTranscribe } from '@/services/api'
+import { ApiError, apiGet, apiPost, apiPut, apiTranscribe } from '@/services/api'
 
 function okJson(body: unknown) {
   return { ok: true, status: 200, json: async () => body }
@@ -80,56 +80,20 @@ describe('api service', () => {
       const [, init] = fetchMock.mock.calls[0]
       expect(init.method).toBe('PUT')
     })
-  })
 
-  describe('apiDelete', () => {
-    it('resolves on a successful delete', async () => {
-      const fetchMock = vi.fn<(...args: any[]) => any>().mockResolvedValue({ ok: true, status: 200 })
-      vi.stubGlobal('fetch', fetchMock)
+    it('throws an ApiError with the HTTP status and the server message', async () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<(...args: any[]) => any>().mockResolvedValue({
+          ok: false,
+          status: 409,
+          json: async () => ({ error: 'Version conflict', version: 3 }),
+        }),
+      )
 
-      await expect(apiDelete('/api/item/1')).resolves.toBeUndefined()
-      const [path, init] = fetchMock.mock.calls[0]
-      expect(path).toBe('/api/item/1')
-      expect(init.method).toBe('DELETE')
-    })
-
-    it('throws on a failed delete', async () => {
-      vi.stubGlobal('fetch', vi.fn<(...args: any[]) => any>().mockResolvedValue({ ok: false, status: 404 }))
-      await expect(apiDelete('/api/item/1')).rejects.toThrow('DELETE /api/item/1 failed: 404')
-    })
-  })
-
-  describe('apiPersist', () => {
-    it('fires a request without awaiting it', async () => {
-      const fetchMock = vi.fn<(...args: any[]) => any>().mockResolvedValue(okJson({ ok: true }))
-      vi.stubGlobal('fetch', fetchMock)
-
-      apiPersist('/api/persist', { x: 1 })
-      await Promise.resolve()
-      expect(fetchMock).toHaveBeenCalledTimes(1)
-      const [, init] = fetchMock.mock.calls[0]
-      expect(init.method).toBe('POST')
-    })
-
-    it('uses the provided HTTP method', async () => {
-      const fetchMock = vi.fn<(...args: any[]) => any>().mockResolvedValue(okJson({ ok: true }))
-      vi.stubGlobal('fetch', fetchMock)
-
-      apiPersist('/api/persist', { x: 1 }, 'PUT')
-      await Promise.resolve()
-      const [, init] = fetchMock.mock.calls[0]
-      expect(init.method).toBe('PUT')
-    })
-
-    it('swallows rejections and warns instead of throwing', async () => {
-      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-      vi.stubGlobal('fetch', vi.fn<(...args: any[]) => any>().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }))
-
-      expect(() => apiPersist('/api/persist', {})).not.toThrow()
-      // allow the rejected promise + .catch to settle
-      await new Promise((r) => setTimeout(r, 0))
-      expect(warnSpy).toHaveBeenCalled()
-      expect(warnSpy.mock.calls[0][0]).toContain('[persist]')
+      const err = await apiPut('/api/state/flashcard', {}).catch((e: unknown) => e)
+      expect(err).toBeInstanceOf(ApiError)
+      expect(err).toMatchObject({ status: 409, message: 'Version conflict' })
     })
   })
 
