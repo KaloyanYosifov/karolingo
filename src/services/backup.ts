@@ -5,6 +5,9 @@ import { mapSetSerializer } from '@/stores/persistSerializer'
 export const STATE_KEYS = ['flashcard', 'chat', 'phrases', 'settings'] as const
 export type StateKey = (typeof STATE_KEYS)[number]
 
+/** Prefix of the copies that stateSync makes before a restored server replaces newer data. */
+export const BEFORE_RESTORE = 'before-restore:'
+
 export interface Backup {
   app: 'german-b1'
   format: 1
@@ -19,10 +22,11 @@ export interface FlashcardSummary {
   lastReview: Date | null
 }
 
-export function buildBackup(): Backup {
+/** Reads the browser data. With a prefix, a copy under that prefix goes before the current data. */
+export function buildBackup(prefix = ''): Backup {
   const states: Backup['states'] = {}
   for (const key of STATE_KEYS) {
-    const raw = localStorage.getItem(key)
+    const raw = localStorage.getItem(prefix + key) ?? localStorage.getItem(key)
     if (raw !== null) states[key] = raw
   }
   return {

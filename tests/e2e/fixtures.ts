@@ -101,18 +101,31 @@ export async function mockChat(
 const STATE_KEYS = ['flashcard', 'chat', 'phrases', 'settings']
 
 /**
- * In-memory copy of the /api/state routes, with the same version rules as the
+ * In-memory copy of the /api/state routes, with the same rules as the
  * server. Without it, the app loads and saves the real development data.
  */
 export class StateServer {
-  readonly snapshots = new Map<string, { version: number; data: string }>()
+  readonly snapshots = new Map<string, { rev: string; data: string }>()
+  private readonly revs = new Set<string>()
   /** When true, each state request gets a 503. */
   failing = false
 
-  /** Saves a snapshot as the next version, as another device does. */
+  /** Saves a snapshot with a new id, as another device does. */
   put(key: string, state: unknown): void {
-    const version = (this.snapshots.get(key)?.version ?? 0) + 1
-    this.snapshots.set(key, { version, data: JSON.stringify(state) })
+    this.save(key, JSON.stringify(state))
+  }
+
+  /** Puts a state back as a database from a backup does: the later ids are unknown. */
+  restoreDatabase(key: string, data: string): void {
+    this.revs.clear()
+    this.save(key, data)
+  }
+
+  private save(key: string, data: string): string {
+    const rev = crypto.randomUUID()
+    this.revs.add(rev)
+    this.snapshots.set(key, { rev, data })
+    return rev
   }
 
   /** Parses a stored snapshot. Maps and Sets stay in their serialized form. */
@@ -134,26 +147,28 @@ export class StateServer {
     if (this.failing) return json(503, { error: 'Unavailable' })
 
     const req = route.request()
-    const key = new URL(req.url()).pathname.split('/')[3]
+    const url = new URL(req.url())
+    const key = url.pathname.split('/')[3]
     if (key === undefined) {
-      const versions = Object.fromEntries([...this.snapshots].map(([k, s]) => [k, s.version]))
-      return json(200, versions)
+      return json(200, Object.fromEntries([...this.snapshots].map(([k, s]) => [k, s.rev])))
     }
     if (!STATE_KEYS.includes(key)) return json(400, { error: 'Unknown state key' })
 
     if (req.method() === 'GET') {
       const snap = this.snapshots.get(key)
-      return snap ? json(200, snap) : json(404, { error: 'No snapshot' })
+      if (!snap) return json(404, { error: 'No snapshot' })
+      const base = url.searchParams.get('base')
+      return json(200, { ...snap, known: base === null || this.revs.has(base) })
     }
-    const { baseVersion, data } = req.postDataJSON() as { baseVersion: unknown; data: unknown }
-    if (typeof baseVersion !== 'number' || !Number.isInteger(baseVersion) || baseVersion < 0) {
-      return json(400, { error: 'baseVersion must be a non-negative integer' })
+    const { baseRev, data } = req.postDataJSON() as { baseRev: unknown; data: unknown }
+    if (baseRev !== null && (typeof baseRev !== 'string' || baseRev === '')) {
+      return json(400, { error: 'baseRev must be null or a snapshot id' })
     }
     if (typeof data !== 'string') return json(400, { error: 'data must be a JSON string' })
-    const current = this.snapshots.get(key)?.version ?? 0
-    if (baseVersion !== current) return json(409, { error: 'Version conflict', version: current })
-    this.snapshots.set(key, { version: current + 1, data })
-    return json(200, { version: current + 1 })
+    if (baseRev !== (this.snapshots.get(key)?.rev ?? null)) {
+      return json(409, { error: 'Version conflict' })
+    }
+    return json(200, { rev: this.save(key, data) })
   }
 }
 

@@ -24,8 +24,8 @@ the app hides the microphone, the Speak buttons and the Speaking pages.
 
 The browser keeps the flashcard, chat, phrases and settings stores in `localStorage` and
 sends each store to the server as one JSON snapshot. The server keeps the snapshots in the
-`state_snapshots` table of `app.db`. A save from an old version gets `409`, and the server
-copy wins. For each store, the server keeps the last snapshot of each day for 30 days.
+`state_snapshots` table of `app.db`. Each save gets a random id and names the id that it
+starts from. A save from an old snapshot gets `409`, and the server copy wins. For each store, the server keeps the last snapshot of each day for 30 days.
 
 The server keeps `app.db` in `DATA_DIR`. Without `DATA_DIR`, it uses `server/data`.
 
@@ -33,6 +33,12 @@ The server keeps `app.db` in `DATA_DIR`. Without `DATA_DIR`, it uses `server/dat
 
 In Settings, "Export backup" downloads all four stores as one `german-b1-backup-<date>.json` file.
 "Import and replace" reads such a file and replaces the data on all devices.
+
+### After a database restore
+
+If you put an old `app.db` back, the server does not know the ids of later saves. A browser
+with such an id keeps a copy of its data, loads the server data and shows a notice. To use the
+copy instead, click "Export the copy from before the restore" in Settings and import the file.
 
 ### Restore an older snapshot
 

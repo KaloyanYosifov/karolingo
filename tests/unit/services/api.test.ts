@@ -87,7 +87,7 @@ describe('api service', () => {
         vi.fn<(...args: any[]) => any>().mockResolvedValue({
           ok: false,
           status: 409,
-          json: async () => ({ error: 'Version conflict', version: 3 }),
+          json: async () => ({ error: 'Version conflict' }),
         }),
       )
 

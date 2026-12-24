@@ -4,6 +4,7 @@ import { useSettingsStore } from '@/stores/settings'
 import { useChatStore } from '@/stores/chat'
 import AgentEditor from '@/components/chat/AgentEditor.vue'
 import BackupPanel from '@/components/settings/BackupPanel.vue'
+import { BEFORE_RESTORE } from '@/services/backup'
 import { voiceAvailable } from '@/services/capabilities'
 
 const settingsStore = useSettingsStore()
@@ -48,7 +49,8 @@ const RESET_TEXT =
 function resetBrowser() {
   if (confirm(RESET_TEXT)) {
     for (const key of Object.keys(localStorage)) {
-      if (!key.startsWith('pre-sync:')) localStorage.removeItem(key)
+      if (key.startsWith('pre-sync:') || key.startsWith(BEFORE_RESTORE)) continue
+      localStorage.removeItem(key)
     }
     window.location.reload()
   }

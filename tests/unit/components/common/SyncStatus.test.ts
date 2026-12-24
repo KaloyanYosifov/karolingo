@@ -7,6 +7,7 @@ describe('SyncStatus', () => {
   beforeEach(() => {
     syncStatus.failed = false
     syncStatus.conflict = false
+    syncStatus.restored = false
   })
 
   it('shows nothing when the state is saved', () => {
@@ -29,5 +30,14 @@ describe('SyncStatus', () => {
 
     expect(syncStatus.conflict).toBe(false)
     expect(wrapper.text()).toBe('')
+  })
+  it('tells where the old copy is after a server restore', async () => {
+    syncStatus.restored = true
+    const wrapper = mount(SyncStatus)
+    expect(wrapper.text()).toContain('The server data was restored.')
+
+    await wrapper.find('button').trigger('click')
+
+    expect(syncStatus.restored).toBe(false)
   })
 })

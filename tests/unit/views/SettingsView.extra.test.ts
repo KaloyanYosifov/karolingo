@@ -115,10 +115,11 @@ describe('SettingsView — additional branches', () => {
   it('removes the local keys except pre-sync copies and reloads after a confirmed prompt', async () => {
     localStorage.clear()
     localStorage.setItem('flashcard', '{}')
-    localStorage.setItem('sync:flashcard', '{"version":1,"dirty":false}')
+    localStorage.setItem('sync:flashcard', '{"rev":"r1","dirty":false}')
     localStorage.setItem('exercise', '{}')
     localStorage.setItem('pre-sync:flashcard', '{"old":true}')
     localStorage.setItem('pre-sync:chat', '{"old":true}')
+    localStorage.setItem('before-restore:chat', '{"old":true}')
     const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
     const reloadSpy = vi.fn<(...args: any[]) => any>()
     Object.defineProperty(window, 'location', {
@@ -134,7 +135,7 @@ describe('SettingsView — additional branches', () => {
     expect(confirmSpy).toHaveBeenCalledWith(
       'This removes the data in this browser and loads the saved copy from the server. Changes that are not saved yet are lost.',
     )
-    expect(Object.keys(localStorage).sort()).toEqual(['pre-sync:chat', 'pre-sync:flashcard'])
+    expect(Object.keys(localStorage).sort()).toEqual(['before-restore:chat', 'pre-sync:chat', 'pre-sync:flashcard'])
     expect(localStorage.getItem('pre-sync:flashcard')).toBe('{"old":true}')
     expect(reloadSpy).toHaveBeenCalled()
   })

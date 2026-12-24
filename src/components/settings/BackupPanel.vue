@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
+  BEFORE_RESTORE,
   STATE_KEYS,
   buildBackup,
   parseBackup,
@@ -20,6 +21,8 @@ function describeReviews(s: FlashcardSummary): string {
 }
 
 const reviewText = computed(() => describeReviews(summary))
+
+const hasCopy = STATE_KEYS.some((key) => localStorage.getItem(BEFORE_RESTORE + key) !== null)
 
 const pending = ref<{ backup: Backup; summary: FlashcardSummary } | null>(null)
 const importing = ref(false)
@@ -72,13 +75,13 @@ async function importBackup() {
   importing.value = false
 }
 
-function exportBackup() {
-  const backup = buildBackup()
+function exportBackup(prefix = '') {
+  const backup = buildBackup(prefix)
   const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `german-b1-backup-${backup.exportedAt.slice(0, 10)}.json`
+  link.download = `german-b1-backup-${prefix && 'before-restore-'}${backup.exportedAt.slice(0, 10)}.json`
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -89,12 +92,26 @@ function exportBackup() {
     <p class="backup-summary" data-testid="backup-summary">
       This browser has {{ summary.cards }} cards: {{ reviewText }}.
     </p>
-    <button class="btn-export" data-testid="export-backup" @click="exportBackup">
+    <button class="btn-export" data-testid="export-backup" @click="exportBackup()">
       Export backup
     </button>
     <p class="backup-note">
       The file has your cards, chats, bookmarks and settings from this browser.
     </p>
+
+    <template v-if="hasCopy">
+      <button
+        class="btn-export"
+        data-testid="export-before-restore"
+        @click="exportBackup(BEFORE_RESTORE)"
+      >
+        Export the copy from before the restore
+      </button>
+      <p class="backup-note">
+        The server data was restored. To use the data that this browser had before, export the
+        copy and import the file below.
+      </p>
+    </template>
 
     <label class="import-label">
       Import a backup file

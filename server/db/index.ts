@@ -113,7 +113,8 @@ db.run(`
   CREATE TABLE IF NOT EXISTS state_snapshots (
     key TEXT NOT NULL,
     version INTEGER NOT NULL,
-    data TEXT NOT NULL,
+    rev TEXT NOT NULL UNIQUE,
+    data TEXT,
     saved_at TEXT NOT NULL,
     PRIMARY KEY (key, version)
   )

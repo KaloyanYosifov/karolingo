@@ -7,6 +7,13 @@ import { syncStatus } from '@/services/stateSync'
     <span>Another device saved newer progress. Repeat your last changes.</span>
     <button aria-label="Close" @click="syncStatus.conflict = false">✕</button>
   </div>
+  <div v-if="syncStatus.restored" class="sync-banner conflict" role="alert">
+    <span>
+      The server data was restored. The app kept a copy of this browser's data. You can export it
+      in Settings.
+    </span>
+    <button aria-label="Close" @click="syncStatus.restored = false">✕</button>
+  </div>
   <div v-if="syncStatus.failed" class="sync-banner failed" role="status">
     <span>Not saved. The app will try again.</span>
   </div>

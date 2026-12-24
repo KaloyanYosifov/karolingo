@@ -112,6 +112,30 @@ test.describe('state sync', () => {
     await b.context().close()
   })
 
+  test('a database restore keeps the newer reviews of a browser', async ({ page, stateServer }) => {
+    const reviewed = () => storedCards(stateServer).filter((c) => c.interval > 0).length
+    await gotoFlashcards(page)
+    await expect.poll(() => storedDecks(stateServer).length).toBe(3)
+    await page.waitForTimeout(1500)
+    const old = stateServer.snapshots.get('flashcard')!.data
+    await reviewFirstCard(page)
+    await expect.poll(reviewed, { timeout: 10000 }).toBe(1)
+
+    stateServer.restoreDatabase('flashcard', old)
+    await page.goto('/settings')
+    await expect(page.getByText('The server data was restored. The app kept')).toBeVisible()
+    await expect(page.getByTestId('backup-summary')).toContainText('no reviews')
+    expect(reviewed()).toBe(0)
+
+    const download = page.waitForEvent('download')
+    await page.getByTestId('export-before-restore').click()
+    await page.getByTestId('import-file').setInputFiles(await (await download).path())
+    await expect(page.getByTestId('import-summary')).toContainText('1 reviewed')
+    await page.getByTestId('import-backup').click()
+    await expect(page.getByTestId('import-result')).toContainText('Imported.')
+    expect(reviewed()).toBe(1)
+  })
+
   test('a failed save shows "Not saved" until a retry succeeds', async ({ page, stateServer }) => {
     stateServer.failing = true
     await gotoFlashcards(page)

@@ -1,4 +1,4 @@
-import { isStateKey, listVersions, readState, saveState } from '../db/stateStore'
+import { isKnownRev, isStateKey, listRevs, readState, saveState } from '../db/stateStore'
 import { json, jsonError, pathParts, route } from '../utils/http'
 
 function isValidJson(text: string): boolean {
@@ -15,7 +15,7 @@ export const handleState = route('state', async (req) => {
   const key = pathParts(req)[2]
 
   if (key === undefined) {
-    if (req.method === 'GET') return json(listVersions())
+    if (req.method === 'GET') return json(listRevs())
     return jsonError('Not found', 404)
   }
 
@@ -24,27 +24,28 @@ export const handleState = route('state', async (req) => {
   if (req.method === 'GET') {
     const snapshot = readState(key)
     if (!snapshot) return jsonError('No snapshot', 404)
-    return json({ data: snapshot.data, version: snapshot.version })
+    const base = new URL(req.url).searchParams.get('base')
+    return json({ ...snapshot, known: base === null || isKnownRev(key, base) })
   }
 
   if (req.method === 'PUT') {
-    let body: { baseVersion?: unknown; data?: unknown }
+    let body: { baseRev?: unknown; data?: unknown }
     try {
       body = await req.json()
     } catch {
       return jsonError('Invalid JSON body', 400)
     }
-    const { baseVersion, data } = body ?? {}
-    if (typeof baseVersion !== 'number' || !Number.isInteger(baseVersion) || baseVersion < 0) {
-      return jsonError('baseVersion must be a non-negative integer', 400)
+    const { baseRev, data } = body ?? {}
+    if (baseRev !== null && (typeof baseRev !== 'string' || baseRev === '')) {
+      return jsonError('baseRev must be null or a snapshot id', 400)
     }
     if (typeof data !== 'string' || !isValidJson(data)) {
       return jsonError('data must be a JSON string', 400)
     }
 
-    const result = saveState(key, baseVersion, data)
-    if (!result.ok) return json({ error: 'Version conflict', version: result.version }, 409)
-    return json({ version: result.version })
+    const result = saveState(key, baseRev, data)
+    if (!result.ok) return jsonError('Version conflict', 409)
+    return json({ rev: result.rev })
   }
 
   return jsonError('Not found', 404)

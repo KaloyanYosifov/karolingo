@@ -1,7 +1,7 @@
 import { reactive } from 'vue'
 import type { Pinia, StoreGeneric } from 'pinia'
 import { ApiError, apiGet, apiPut } from '@/services/api'
-import { STATE_KEYS, type StateKey } from '@/services/backup'
+import { BEFORE_RESTORE, STATE_KEYS, type StateKey } from '@/services/backup'
 import { mapSetSerializer, reviveMapsAndSets } from '@/stores/persistSerializer'
 import { useFlashcardStore } from '@/stores/flashcard'
 import { useChatStore } from '@/stores/chat'
@@ -22,14 +22,16 @@ const MAPS_AND_SETS: Record<StateKey, { maps?: string[]; sets?: string[] }> = {
 
 interface Snapshot {
   data: string
-  version: number
+  rev: string
+  /** False if the server does not know the base id, for example after a database restore. */
+  known: boolean
 }
 
 interface KeySync {
   key: StateKey
   store: StoreGeneric
-  /** Server version that the store state is based on. */
-  version: number
+  /** Id of the server snapshot that the store state is based on. */
+  rev: string | null
   /** The store has changes that the server does not have. */
   dirty: boolean
   /** Serialized state at the last load or save. */
@@ -43,7 +45,7 @@ interface KeySync {
   queue: Promise<void>
 }
 
-export const syncStatus = reactive({ failed: false, conflict: false })
+export const syncStatus = reactive({ failed: false, conflict: false, restored: false })
 
 const syncs = new Map<StateKey, KeySync>()
 let checking: Promise<void> | null = null
@@ -72,33 +74,32 @@ function withTimeout<T>(promise: Promise<T>): Promise<T> {
   })
 }
 
-const getVersions = () => withTimeout(apiGet<Partial<Record<StateKey, number>>>('/api/state'))
-const getSnapshot = (key: StateKey) => withTimeout(apiGet<Snapshot>(`/api/state/${key}`))
+const getRevs = () => withTimeout(apiGet<Partial<Record<StateKey, string>>>('/api/state'))
+const getSnapshot = (s: KeySync) =>
+  withTimeout(apiGet<Snapshot>(`/api/state/${s.key}${s.rev === null ? '' : `?base=${s.rev}`}`))
 
-function readEntry(key: StateKey): { version: number; dirty: boolean } | null {
+function readEntry(key: StateKey): { rev: string | null; dirty: boolean } | null {
   try {
     const raw = localStorage.getItem(`sync:${key}`)
     if (raw === null) return null
-    const entry = JSON.parse(raw) as { version?: unknown; dirty?: unknown }
-    if (typeof entry.version !== 'number' || typeof entry.dirty !== 'boolean') return null
-    return { version: entry.version, dirty: entry.dirty }
+    const entry = JSON.parse(raw) as { rev?: unknown; dirty?: unknown }
+    if (entry.rev !== null && typeof entry.rev !== 'string') return null
+    if (typeof entry.dirty !== 'boolean') return null
+    return { rev: entry.rev, dirty: entry.dirty }
   } catch {
     return null
   }
 }
 
-// The persistence plugin drops storage errors. If the store data in localStorage is not the
-// current state, an entry makes old data look synced, so remove it and load the server copy at start.
+// The persistence plugin drops storage errors. If the store data or the entry in localStorage is
+// not current, old data looks synced, so remove the entry and load the server copy at start.
 function writeEntry(s: KeySync, data = serialize(s)) {
-  if (localStorage.getItem(s.key) !== data) {
-    try {
-      localStorage.setItem(s.key, data)
-    } catch {
-      localStorage.removeItem(`sync:${s.key}`)
-      return
-    }
+  try {
+    if (localStorage.getItem(s.key) !== data) localStorage.setItem(s.key, data)
+    localStorage.setItem(`sync:${s.key}`, JSON.stringify({ rev: s.rev, dirty: s.dirty }))
+  } catch {
+    localStorage.removeItem(`sync:${s.key}`)
   }
-  localStorage.setItem(`sync:${s.key}`, JSON.stringify({ version: s.version, dirty: s.dirty }))
 }
 
 /** Copies the browser data from before the first sync to pre-sync:<key>. Throws if the copy fails. */
@@ -143,11 +144,17 @@ function replaceStore(s: KeySync, data: string) {
   s.oldRaw = null
 }
 
+/** Replaces the store with a server snapshot. Throws, and replaces nothing, if a copy fails. */
 function applySnapshot(s: KeySync, snap: Snapshot) {
   keepOldRaw(s)
+  const local = serialize(s)
+  if (!snap.known && snap.data !== local) {
+    localStorage.setItem(BEFORE_RESTORE + s.key, local)
+    syncStatus.restored = true
+  }
   clearTimeout(s.timer)
   replaceStore(s, snap.data)
-  s.version = snap.version
+  s.rev = snap.rev
   s.dirty = false
   writeEntry(s)
 }
@@ -157,17 +164,17 @@ async function saveKey(s: KeySync): Promise<void> {
   clearTimeout(s.timer)
   const data = serialize(s)
   s.sent.add(hash(data))
-  let version: number
+  let rev: string
   try {
     const res = await withTimeout(
-      apiPut<{ version: number }>(`/api/state/${s.key}`, { baseVersion: s.version, data }),
+      apiPut<{ rev: string }>(`/api/state/${s.key}`, { baseRev: s.rev, data }),
     )
-    version = res.version
+    rev = res.rev
   } catch (err) {
     if (err instanceof ApiError && err.status === 409) return resolveConflict(s)
     throw err
   }
-  s.version = version
+  s.rev = rev
   s.synced = data
   s.sent.clear()
   s.oldRaw = null
@@ -178,11 +185,11 @@ async function saveKey(s: KeySync): Promise<void> {
 }
 
 async function resolveConflict(s: KeySync): Promise<void> {
-  const snap = await getSnapshot(s.key)
+  const snap = await getSnapshot(s)
   const local = serialize(s)
   // The server has this tab's data if a save succeeded but its answer got lost.
   if (s.sent.has(hash(snap.data)) || snap.data === local) {
-    s.version = snap.version
+    s.rev = snap.rev
     s.synced = snap.data
     s.sent.clear()
     s.dirty = local !== snap.data
@@ -191,21 +198,20 @@ async function resolveConflict(s: KeySync): Promise<void> {
     return
   }
   applySnapshot(s, snap)
-  syncStatus.conflict = true
+  if (snap.known) syncStatus.conflict = true
 }
 
-async function checkKey(s: KeySync, serverVersion: number): Promise<void> {
-  // A server version below the local one means that the server lost data, for example after a restore.
-  if (serverVersion < s.version || serverVersion === 0) {
-    s.version = serverVersion
+async function checkKey(s: KeySync, serverRev: string | null): Promise<void> {
+  if (serverRev === null) {
+    s.rev = null
     s.dirty = true
     writeEntry(s)
     return saveKey(s)
   }
   if (s.dirty) return saveKey(s)
-  if (serverVersion === s.version) return
+  if (serverRev === s.rev) return
   keepOldRaw(s)
-  const snap = await getSnapshot(s.key)
+  const snap = await getSnapshot(s)
   // A change during the download goes through the save, so that a 409 shows the conflict.
   if (s.dirty || serialize(s) !== s.synced) {
     s.dirty = true
@@ -219,9 +225,9 @@ async function runCheck() {
   clearTimeout(retryTimer)
   retryTimer = undefined
   try {
-    const versions = await getVersions()
+    const revs = await getRevs()
     const results = await Promise.allSettled(
-      [...syncs.values()].map((s) => enqueue(s, () => checkKey(s, versions[s.key] ?? 0))),
+      [...syncs.values()].map((s) => enqueue(s, () => checkKey(s, revs[s.key] ?? null))),
     )
     if (results.some((r) => r.status === 'rejected')) throw new Error('Check failed')
     syncStatus.failed = false
@@ -230,7 +236,7 @@ async function runCheck() {
   }
 }
 
-/** Gets the server versions, applies newer snapshots and saves dirty keys. */
+/** Gets the current server ids, applies newer snapshots and saves dirty keys. */
 function check(): Promise<void> {
   checking ??= runCheck().finally(() => {
     checking = null
@@ -267,14 +273,14 @@ export async function saveNow(): Promise<void> {
   if (failure) throw new Error('Not saved', { cause: failure.reason })
 }
 
-/** Replaces a store with a raw serialized state and saves it over the current server version. */
+/** Replaces a store with a raw serialized state and saves it over the current server snapshot. */
 export function replaceState(key: StateKey, raw: string): Promise<void> {
   const s = syncs.get(key)
   if (!s) return Promise.reject(new Error('State sync has not started'))
   return enqueue(s, async () => {
-    const versions = await getVersions()
+    const revs = await getRevs()
     replaceStore(s, raw)
-    s.version = versions[key] ?? 0
+    s.rev = revs[key] ?? null
     s.dirty = true
     writeEntry(s)
     clearTimeout(s.timer)
@@ -299,7 +305,7 @@ export async function startStateSync(pinia: Pinia): Promise<void> {
     const s: KeySync = {
       key,
       store: stores[key],
-      version: entry?.version ?? 0,
+      rev: entry?.rev ?? null,
       dirty: entry?.dirty ?? false,
       synced: '',
       sent: new Set(),

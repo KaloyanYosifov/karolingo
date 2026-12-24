@@ -48,41 +48,51 @@ describe('state routes', () => {
     expect(await res.json()).toEqual({})
   })
 
-  it('saves the first version and reads it back', async () => {
-    const res = await put('/api/state/flashcard', { baseVersion: 0, data })
+  let first = ''
+
+  it('saves the first snapshot and reads it back', async () => {
+    const res = await put('/api/state/flashcard', { baseRev: null, data })
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ version: 1 })
+    first = (await res.json()).rev
+    expect(first).toMatch(/^[0-9a-f-]{36}$/)
 
     const read = await get('/api/state/flashcard')
     expect(read.status).toBe(200)
-    expect(await read.json()).toEqual({ data, version: 1 })
+    expect(await read.json()).toEqual({ data, rev: first, known: true })
 
     const all = await get('/api/state')
-    expect(await all.json()).toEqual({ flashcard: 1 })
+    expect(await all.json()).toEqual({ flashcard: first })
   })
 
-  it('refuses a save from an old version', async () => {
-    const res = await put('/api/state/flashcard', { baseVersion: 0, data: '{"other":true}' })
-    expect(res.status).toBe(409)
-    expect((await res.json()).version).toBe(1)
-
+  it('refuses a save that does not start from the current snapshot', async () => {
+    for (const baseRev of [null, 'other']) {
+      const res = await put('/api/state/flashcard', { baseRev, data: '{"other":true}' })
+      expect(res.status).toBe(409)
+    }
     const read = await get('/api/state/flashcard')
-    expect(await read.json()).toEqual({ data, version: 1 })
+    expect(await read.json()).toEqual({ data, rev: first, known: true })
   })
 
-  it('saves from the current version', async () => {
-    const res = await put('/api/state/flashcard', { baseVersion: 1, data })
+  it('gives each save a new id and remembers the ids of removed snapshots', async () => {
+    const res = await put('/api/state/flashcard', { baseRev: first, data })
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ version: 2 })
+    const { rev } = await res.json()
+    expect(rev).not.toBe(first)
+    expect(store.listHistory('flashcard')).toHaveLength(1)
+
+    const known = await get(`/api/state/flashcard?base=${first}`)
+    expect(await known.json()).toEqual({ data, rev, known: true })
+    const unknown = await get('/api/state/flashcard?base=from-a-lost-database')
+    expect(await unknown.json()).toEqual({ data, rev, known: false })
   })
 
   it('returns 400 for invalid requests', async () => {
     const cases: [string, unknown][] = [
-      ['/api/state/exercise', { baseVersion: 0, data }],
-      ['/api/state/chat', { baseVersion: -1, data }],
-      ['/api/state/chat', { baseVersion: 1.5, data }],
-      ['/api/state/chat', { baseVersion: 0, data: { cards: [] } }],
-      ['/api/state/chat', { baseVersion: 0, data: '{not json' }],
+      ['/api/state/exercise', { baseRev: null, data }],
+      ['/api/state/chat', { baseRev: 1, data }],
+      ['/api/state/chat', { baseRev: '', data }],
+      ['/api/state/chat', { baseRev: null, data: { cards: [] } }],
+      ['/api/state/chat', { baseRev: null, data: '{not json' }],
     ]
     for (const [path, body] of cases) {
       const res = await put(path, body)
@@ -97,32 +107,41 @@ describe('state routes', () => {
 })
 
 describe('state store', () => {
+  function save(key: string, data: string, now: Date) {
+    const result = store.saveState(key, store.readState(key)?.rev ?? null, data, now)
+    expect(result.ok).toBe(true)
+  }
+
   it('keeps only the last version of each day', () => {
-    store.saveState('chat', 0, '"a"', day(0, 9))
-    store.saveState('chat', 1, '"b"', day(0, 10))
-    store.saveState('chat', 2, '"c"', day(0, 11))
-    store.saveState('chat', 3, '"d"', day(1))
+    save('chat', '"a"', day(0, 9))
+    save('chat', '"b"', day(0, 10))
+    save('chat', '"c"', day(0, 11))
+    save('chat', '"d"', day(1))
 
     expect(store.listHistory('chat').map((h) => h.version)).toEqual([4, 3])
   })
 
   it('keeps the newest 30 days', () => {
-    for (let i = 0; i < 32; i++) {
-      expect(store.saveState('phrases', i, `${i}`, day(i))).toEqual({ ok: true, version: i + 1 })
-    }
+    for (let i = 0; i < 32; i++) save('phrases', `${i}`, day(i))
 
     const versions = store.listHistory('phrases').map((h) => h.version)
     expect(versions).toHaveLength(30)
     expect(versions[0]).toBe(32)
     expect(versions.at(-1)).toBe(3)
-    expect(store.readState('phrases')).toEqual({ version: 32, data: '31' })
+    expect(store.readState('phrases')?.data).toBe('31')
   })
 
   it('restores an older version as a new version', () => {
-    store.saveState('settings', 0, '"old"', day(0))
-    store.saveState('settings', 1, '"new"', day(1))
+    save('settings', '"old"', day(0))
+    save('settings', '"new"', day(1))
+    const before = store.readState('settings')!.rev
 
     expect(store.restoreState('settings', 1, day(2))).toBe(3)
-    expect(store.readState('settings')).toEqual({ version: 3, data: '"old"' })
+    expect(store.readState('settings')!.data).toBe('"old"')
+    expect(store.readState('settings')!.rev).not.toBe(before)
+  })
+
+  it('does not restore a version that is removed', () => {
+    expect(store.restoreState('chat', 1)).toBeNull()
   })
 })

@@ -69,6 +69,22 @@ describe('BackupPanel', () => {
     expect(fileName).toMatch(/^german-b1-backup-\d{4}-\d{2}-\d{2}\.json$/)
   })
 
+  it('offers the copy from before a server restore only when there is one', async () => {
+    storeCards()
+    expect(mount(BackupPanel).find('[data-testid="export-before-restore"]').exists()).toBe(false)
+
+    localStorage.setItem('before-restore:flashcard', '{"cards":{"old":{}}}')
+    localStorage.setItem('settings', '{"reviewRatio":0.3}')
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    await mount(BackupPanel).get('[data-testid="export-before-restore"]').trigger('click')
+
+    const { states } = JSON.parse(await createObjectURL.mock.calls[0]![0].text())
+    expect(states).toEqual({
+      flashcard: '{"cards":{"old":{}}}',
+      settings: '{"reviewRatio":0.3}',
+    })
+  })
+
   describe('import', () => {
     const fileCards = [
       { id: 'x', interval: 3, repetition: 1, dueDate: '2026-12-20T10:00:00.000Z' },
@@ -112,7 +128,7 @@ describe('BackupPanel', () => {
     })
 
     it('replaces each state, saves, and shows the reviewed counts of the file and the server', async () => {
-      vi.mocked(apiGet).mockResolvedValue({ data: flashcardRaw, version: 7 })
+      vi.mocked(apiGet).mockResolvedValue({ data: flashcardRaw, rev: 'r7' })
       const wrapper = mount(BackupPanel)
       await chooseFile(wrapper, JSON.stringify(backup))
 
@@ -133,7 +149,7 @@ describe('BackupPanel', () => {
 
     it('shows an error when the server has a different reviewed count', async () => {
       const serverRaw = mapSetSerializer.serialize({ cards: new Map([['x', fileCards[0]]]) })
-      vi.mocked(apiGet).mockResolvedValue({ data: serverRaw, version: 7 })
+      vi.mocked(apiGet).mockResolvedValue({ data: serverRaw, rev: 'r7' })
       const wrapper = mount(BackupPanel)
       await chooseFile(wrapper, JSON.stringify(backup))
 

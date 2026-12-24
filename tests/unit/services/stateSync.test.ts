@@ -5,8 +5,8 @@ import { createPersistedState } from 'pinia-plugin-persistedstate'
 import { mapSetSerializer } from '@/stores/persistSerializer'
 import type { Flashcard } from '@/types'
 
-type Snapshot = { version: number; data: string }
-type Put = { key: string; baseVersion: number; data: string }
+type Snapshot = { rev: string; data: string }
+type Put = { key: string; baseRev: string | null; data: string }
 
 function card(id: string, over: Partial<Flashcard> = {}): Flashcard {
   return {
@@ -34,14 +34,17 @@ function flashcardState(cards: Flashcard[]): string {
 
 function syncEntry(key: string) {
   const raw = localStorage.getItem(`sync:${key}`)
-  return raw === null ? null : (JSON.parse(raw) as { version: number; dirty: boolean })
+  return raw === null ? null : (JSON.parse(raw) as { rev: string | null; dirty: boolean })
 }
 
 function response(status: number, body: unknown) {
   return { ok: status < 400, status, json: async () => body }
 }
 
-// In-memory server with the rules of the /api/state routes.
+const revNumber = (rev: string | undefined) => Number(rev?.slice(1) ?? 0)
+
+// In-memory server with the rules of the /api/state routes. Its ids are r1, r2 and so on.
+// It knows each r id up to the current one, and no other id.
 function createServer() {
   const snaps = new Map<string, Snapshot>()
   const puts: Put[] = []
@@ -59,27 +62,33 @@ function createServer() {
     if (ctl.down) throw new TypeError('Failed to fetch')
     const method = init?.method ?? 'GET'
     if (path === '/api/state' && method === 'GET') {
-      return response(200, Object.fromEntries([...snaps].map(([k, s]) => [k, s.version])))
+      return response(200, Object.fromEntries([...snaps].map(([k, s]) => [k, s.rev])))
     }
-    const key = /^\/api\/state\/(\w+)$/.exec(path)?.[1]
+    const url = new URL(path, 'http://x')
+    const key = /^\/api\/state\/(\w+)$/.exec(url.pathname)?.[1]
     if (!key) return response(404, { error: 'Not found' })
     if (method === 'GET') {
       gets.push(key)
       if (ctl.holdGet) await ctl.holdGet
       const snap = snaps.get(key)
-      return snap ? response(200, snap) : response(404, { error: 'No snapshot' })
+      if (!snap) return response(404, { error: 'No snapshot' })
+      const base = url.searchParams.get('base')
+      const known =
+        base === null || (base.startsWith('r') && revNumber(base) <= revNumber(snap.rev))
+      return response(200, { ...snap, known })
     }
-    const body = JSON.parse(init!.body as string) as { baseVersion: number; data: string }
+    const body = JSON.parse(init!.body as string) as { baseRev: string | null; data: string }
     puts.push({ key, ...body })
     if (ctl.hold) await ctl.hold
-    const current = snaps.get(key)?.version ?? 0
-    if (body.baseVersion !== current) return response(409, { error: 'Version conflict', version: current })
-    snaps.set(key, { version: current + 1, data: body.data })
+    const current = snaps.get(key)?.rev
+    if (body.baseRev !== (current ?? null)) return response(409, { error: 'Version conflict' })
+    const rev = `r${revNumber(current) + 1}`
+    snaps.set(key, { rev, data: body.data })
     if (ctl.loseNextAnswer) {
       ctl.loseNextAnswer = false
       throw new TypeError('Failed to fetch')
     }
-    return response(200, { version: current + 1 })
+    return response(200, { rev })
   }
 
   return {
@@ -90,8 +99,7 @@ function createServer() {
     fetch: vi.fn<typeof handle>(handle),
     /** A save from another device. */
     save(key: string, data: string) {
-      const version = (snaps.get(key)?.version ?? 0) + 1
-      snaps.set(key, { version, data })
+      snaps.set(key, { rev: `r${revNumber(snaps.get(key)?.rev) + 1}`, data })
     },
     putsFor(key: string) {
       return puts.filter((p) => p.key === key)
@@ -150,20 +158,20 @@ describe('stateSync', () => {
   describe('load', () => {
     it('replaces the local state with a newer server snapshot', async () => {
       localStorage.setItem('flashcard', flashcardState([card('a'), card('b')]))
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 1, dirty: false }))
-      server.snaps.set('flashcard', { version: 2, data: flashcardState([card('a', { interval: 6 })]) })
+      localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'r1', dirty: false }))
+      server.snaps.set('flashcard', { rev: 'r2', data: flashcardState([card('a', { interval: 6 })]) })
 
       const { flashcard } = await start()
 
       expect([...flashcard.cards.keys()]).toEqual(['a'])
       expect(flashcard.cards.get('a')!.interval).toBe(6)
-      expect(syncEntry('flashcard')).toEqual({ version: 2, dirty: false })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r2', dirty: false })
     })
 
     it('keeps the store and fetches nothing when the server has the same version', async () => {
       localStorage.setItem('flashcard', flashcardState([card('a')]))
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 1, dirty: false }))
-      server.snaps.set('flashcard', { version: 1, data: flashcardState([card('z')]) })
+      localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'r1', dirty: false }))
+      server.snaps.set('flashcard', { rev: 'r1', data: flashcardState([card('z')]) })
 
       const { flashcard } = await start()
 
@@ -172,32 +180,32 @@ describe('stateSync', () => {
       expect(server.putsFor('flashcard')).toEqual([])
     })
 
-    it('sends the local state with baseVersion 0 when the server has no snapshot', async () => {
+    it('sends the local state without a base when the server has no snapshot', async () => {
       localStorage.setItem('flashcard', flashcardState([card('a')]))
 
       const { flashcard } = await start()
 
       const puts = server.putsFor('flashcard')
       expect(puts).toHaveLength(1)
-      expect(puts[0]!.baseVersion).toBe(0)
+      expect(puts[0]!.baseRev).toBeNull()
       expect(puts[0]!.data).toBe(mapSetSerializer.serialize(flashcard.$state))
-      expect(syncEntry('flashcard')).toEqual({ version: 1, dirty: false })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r1', dirty: false })
     })
 
-    it('sends with baseVersion 0 when the local version is above 0 but the server is empty', async () => {
+    it('sends without a base when the entry has an id but the server is empty', async () => {
       localStorage.setItem('flashcard', flashcardState([card('a')]))
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 3, dirty: false }))
+      localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'r3', dirty: false }))
 
       await start()
 
-      expect(server.putsFor('flashcard').map((p) => p.baseVersion)).toEqual([0])
-      expect(server.snaps.get('flashcard')!.version).toBe(1)
+      expect(server.putsFor('flashcard').map((p) => p.baseRev)).toEqual([null])
+      expect(server.snaps.get('flashcard')!.rev).toBe('r1')
     })
 
     it('copies old browser data to pre-sync before it applies the server snapshot', async () => {
       const old = flashcardState([card('old')])
       localStorage.setItem('flashcard', old)
-      server.snaps.set('flashcard', { version: 4, data: flashcardState([card('new')]) })
+      server.snaps.set('flashcard', { rev: 'r4', data: flashcardState([card('new')]) })
 
       const { flashcard, sync } = await start()
 
@@ -209,7 +217,7 @@ describe('stateSync', () => {
     it('does not overwrite an earlier pre-sync copy', async () => {
       localStorage.setItem('pre-sync:flashcard', 'first copy')
       localStorage.setItem('flashcard', flashcardState([card('old')]))
-      server.snaps.set('flashcard', { version: 4, data: flashcardState([card('new')]) })
+      server.snaps.set('flashcard', { rev: 'r4', data: flashcardState([card('new')]) })
 
       const { flashcard } = await start()
 
@@ -218,8 +226,8 @@ describe('stateSync', () => {
     })
 
     it('ignores a sync entry without browser data and loads the server snapshot', async () => {
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 4, dirty: false }))
-      server.snaps.set('flashcard', { version: 4, data: flashcardState([card('a')]) })
+      localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'r4', dirty: false }))
+      server.snaps.set('flashcard', { rev: 'r4', data: flashcardState([card('a')]) })
 
       const { flashcard } = await start()
 
@@ -229,7 +237,7 @@ describe('stateSync', () => {
 
     it('keeps the old data and sets failed when the pre-sync copy fails', async () => {
       localStorage.setItem('flashcard', flashcardState([card('old')]))
-      server.snaps.set('flashcard', { version: 4, data: flashcardState([card('new')]) })
+      server.snaps.set('flashcard', { rev: 'r4', data: flashcardState([card('new')]) })
       const setItem = Storage.prototype.setItem
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, v) {
         if (k.startsWith('pre-sync:')) throw new DOMException('Quota exceeded', 'QuotaExceededError')
@@ -253,7 +261,7 @@ describe('stateSync', () => {
 
       flashcard.reviewCard('old', 5)
       server.ctl.hang = false
-      server.snaps.set('flashcard', { version: 4, data: flashcardState([card('new')]) })
+      server.snaps.set('flashcard', { rev: 'r4', data: flashcardState([card('new')]) })
       await vi.advanceTimersByTimeAsync(1000)
 
       expect(localStorage.getItem('pre-sync:flashcard')).toBe(old)
@@ -261,34 +269,57 @@ describe('stateSync', () => {
       expect(sync.syncStatus.conflict).toBe(true)
     })
 
-    it('keeps the local state and saves it when the server version is below the local version', async () => {
-      const local = flashcardState([card('a', { interval: 6 }), card('b', { interval: 3 })])
-      localStorage.setItem('flashcard', local)
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 50, dirty: false }))
-      server.snaps.set('flashcard', { version: 10, data: flashcardState([card('a'), card('b')]) })
+    describe('when the server does not know the id of the local state', () => {
+      const local = flashcardState([card('a', { interval: 6 }), card('b')])
+      const restored = flashcardState([card('a'), card('b', { interval: 9 })])
 
-      const { flashcard, sync } = await start()
+      it.each([
+        { dirty: false, rev: 'r10' },
+        { dirty: true, rev: 'r10' },
+        { dirty: false, rev: 'r50' },
+        { dirty: false, rev: 'r52' },
+      ])('keeps a copy and loads the server state (dirty $dirty, server $rev)', async ({ dirty, rev }) => {
+        localStorage.setItem('flashcard', local)
+        localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'lost50', dirty }))
+        server.snaps.set('flashcard', { rev, data: restored })
 
-      expect(flashcard.cards.get('a')!.interval).toBe(6)
-      expect(server.putsFor('flashcard').map((p) => p.baseVersion)).toEqual([10])
-      expect(server.snaps.get('flashcard')).toEqual({
-        version: 11,
-        data: mapSetSerializer.serialize(flashcard.$state),
+        const { flashcard, sync } = await start()
+
+        expect(localStorage.getItem('before-restore:flashcard')).toBe(local)
+        expect(flashcard.cards.get('b')!.interval).toBe(9)
+        expect(server.snaps.get('flashcard')).toEqual({ rev, data: restored })
+        expect(syncEntry('flashcard')).toEqual({ rev, dirty: false })
+        expect(sync.syncStatus).toMatchObject({ restored: true, conflict: false, failed: false })
       })
-      expect(syncEntry('flashcard')).toEqual({ version: 11, dirty: false })
-      expect(sync.syncStatus.conflict).toBe(false)
-    })
 
-    it('keeps dirty local changes when the server version is below the local version', async () => {
-      localStorage.setItem('flashcard', flashcardState([card('a', { interval: 6 })]))
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 50, dirty: true }))
-      server.snaps.set('flashcard', { version: 10, data: flashcardState([card('a')]) })
+      it('shows no notice and makes no copy when the data is equal', async () => {
+        localStorage.setItem('flashcard', restored)
+        localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'lost50', dirty: false }))
+        server.snaps.set('flashcard', { rev: 'r10', data: restored })
 
-      const { flashcard, sync } = await start()
+        const { sync } = await start()
 
-      expect(flashcard.cards.get('a')!.interval).toBe(6)
-      expect(server.snaps.get('flashcard')!.version).toBe(11)
-      expect(sync.syncStatus.conflict).toBe(false)
+        expect(localStorage.getItem('before-restore:flashcard')).toBeNull()
+        expect(sync.syncStatus.restored).toBe(false)
+        expect(syncEntry('flashcard')).toEqual({ rev: 'r10', dirty: false })
+      })
+
+      it('keeps the local state and sets failed when the copy fails', async () => {
+        localStorage.setItem('flashcard', local)
+        localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'lost50', dirty: false }))
+        server.snaps.set('flashcard', { rev: 'r10', data: restored })
+        const setItem = Storage.prototype.setItem
+        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, v) {
+          if (k.startsWith('before-restore:')) throw new DOMException('Quota', 'QuotaExceededError')
+          setItem.call(this, k, v)
+        })
+
+        const { flashcard, sync } = await start()
+
+        expect(flashcard.cards.get('a')!.interval).toBe(6)
+        expect(server.putsFor('flashcard')).toEqual([])
+        expect(sync.syncStatus).toMatchObject({ restored: false, failed: true })
+      })
     })
 
     it('resolves after 5 seconds with the local data when the server does not answer', async () => {
@@ -312,8 +343,8 @@ describe('stateSync', () => {
     async function startSynced(cards = [card('a'), card('b')]) {
       const data = flashcardState(cards)
       localStorage.setItem('flashcard', data)
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 1, dirty: false }))
-      server.snaps.set('flashcard', { version: 1, data })
+      localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'r1', dirty: false }))
+      server.snaps.set('flashcard', { rev: 'r1', data })
       return start()
     }
 
@@ -322,7 +353,7 @@ describe('stateSync', () => {
 
       flashcard.reviewCard('a', 5)
       await nextTick()
-      expect(syncEntry('flashcard')).toEqual({ version: 1, dirty: true })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r1', dirty: true })
 
       await vi.advanceTimersByTimeAsync(500)
       flashcard.reviewCard('b', 5)
@@ -332,8 +363,8 @@ describe('stateSync', () => {
 
       const puts = server.putsFor('flashcard')
       expect(puts).toHaveLength(1)
-      expect(puts[0]).toMatchObject({ baseVersion: 1, data: mapSetSerializer.serialize(flashcard.$state) })
-      expect(syncEntry('flashcard')).toEqual({ version: 2, dirty: false })
+      expect(puts[0]).toMatchObject({ baseRev: 'r1', data: mapSetSerializer.serialize(flashcard.$state) })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r2', dirty: false })
     })
 
     it('saves again with the new version when a change arrives during a save', async () => {
@@ -352,9 +383,9 @@ describe('stateSync', () => {
       await vi.advanceTimersByTimeAsync(1000)
 
       const puts = server.putsFor('flashcard')
-      expect(puts.map((p) => p.baseVersion)).toEqual([1, 2])
+      expect(puts.map((p) => p.baseRev)).toEqual(['r1', 'r2'])
       expect(puts[1]!.data).toBe(mapSetSerializer.serialize(flashcard.$state))
-      expect(syncEntry('flashcard')).toEqual({ version: 3, dirty: false })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r3', dirty: false })
     })
 
     it('keeps the dirty flag after a failed save and tries again after 10 seconds', async () => {
@@ -373,20 +404,20 @@ describe('stateSync', () => {
 
       expect(server.putsFor('flashcard')).toHaveLength(1)
       expect(sync.syncStatus.failed).toBe(false)
-      expect(syncEntry('flashcard')).toEqual({ version: 2, dirty: false })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r2', dirty: false })
     })
 
     it('sends the local state at start when localStorage has a dirty flag', async () => {
       const local = flashcardState([card('a', { interval: 6 })])
       localStorage.setItem('flashcard', local)
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 1, dirty: true }))
-      server.snaps.set('flashcard', { version: 1, data: flashcardState([card('a')]) })
+      localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'r1', dirty: true }))
+      server.snaps.set('flashcard', { rev: 'r1', data: flashcardState([card('a')]) })
 
       const { flashcard } = await start()
 
-      expect(server.putsFor('flashcard')).toMatchObject([{ baseVersion: 1 }])
+      expect(server.putsFor('flashcard')).toMatchObject([{ baseRev: 'r1' }])
       expect(server.snaps.get('flashcard')).toEqual({
-        version: 2,
+        rev: 'r2',
         data: mapSetSerializer.serialize(flashcard.$state),
       })
       expect(flashcard.cards.get('a')!.interval).toBe(6)
@@ -401,7 +432,7 @@ describe('stateSync', () => {
 
       expect([...flashcard.cards.keys()]).toEqual(['c'])
       expect(sync.syncStatus.conflict).toBe(true)
-      expect(syncEntry('flashcard')).toEqual({ version: 2, dirty: false })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r2', dirty: false })
       await vi.advanceTimersByTimeAsync(2000)
       expect(server.putsFor('flashcard')).toHaveLength(1)
     })
@@ -413,14 +444,14 @@ describe('stateSync', () => {
       flashcard.reviewCard('a', 5)
       await vi.advanceTimersByTimeAsync(1000)
       expect(sync.syncStatus.failed).toBe(true)
-      expect(server.snaps.get('flashcard')!.version).toBe(2)
+      expect(server.snaps.get('flashcard')!.rev).toBe('r2')
 
       flashcard.reviewCard('b', 5)
       await vi.advanceTimersByTimeAsync(10_000)
 
-      expect(server.putsFor('flashcard').map((p) => p.baseVersion)).toEqual([1, 1, 2])
+      expect(server.putsFor('flashcard').map((p) => p.baseRev)).toEqual(['r1', 'r1', 'r2'])
       expect(server.snaps.get('flashcard')).toEqual({
-        version: 3,
+        rev: 'r3',
         data: mapSetSerializer.serialize(flashcard.$state),
       })
       expect(sync.syncStatus.conflict).toBe(false)
@@ -434,21 +465,21 @@ describe('stateSync', () => {
       server.save('flashcard', mapSetSerializer.serialize(flashcard.$state))
       await vi.advanceTimersByTimeAsync(3000)
 
-      expect(server.putsFor('flashcard').map((p) => p.baseVersion)).toEqual([1])
+      expect(server.putsFor('flashcard').map((p) => p.baseRev)).toEqual(['r1'])
       expect(sync.syncStatus.conflict).toBe(false)
-      expect(syncEntry('flashcard')).toEqual({ version: 2, dirty: false })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r2', dirty: false })
     })
 
     it('does not send applied server data back', async () => {
       localStorage.setItem('flashcard', flashcardState([card('a')]))
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 1, dirty: false }))
-      server.snaps.set('flashcard', { version: 2, data: flashcardState([card('b')]) })
+      localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'r1', dirty: false }))
+      server.snaps.set('flashcard', { rev: 'r2', data: flashcardState([card('b')]) })
 
       await start()
       await vi.advanceTimersByTimeAsync(5000)
 
       expect(server.putsFor('flashcard')).toEqual([])
-      expect(syncEntry('flashcard')).toEqual({ version: 2, dirty: false })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r2', dirty: false })
     })
 
     it('replaceState replaces the store, marks it dirty and saves on the current server version', async () => {
@@ -458,12 +489,12 @@ describe('stateSync', () => {
 
       await sync.replaceState('flashcard', imported)
       expect([...flashcard.cards.keys()]).toEqual(['x', 'y'])
-      expect(syncEntry('flashcard')).toEqual({ version: 2, dirty: true })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r2', dirty: true })
 
       await sync.saveNow()
 
-      expect(server.putsFor('flashcard')).toMatchObject([{ baseVersion: 2 }])
-      expect(server.snaps.get('flashcard')!.version).toBe(3)
+      expect(server.putsFor('flashcard')).toMatchObject([{ baseRev: 'r2' }])
+      expect(server.snaps.get('flashcard')!.rev).toBe('r3')
       expect(sync.syncStatus.conflict).toBe(false)
     })
 
@@ -481,12 +512,12 @@ describe('stateSync', () => {
       const { flashcard } = await startSynced()
       flashcard.reviewCard('a', 5)
       await nextTick()
-      localStorage.setItem('sync:flashcard', JSON.stringify({ version: 7, dirty: false }))
+      localStorage.setItem('sync:flashcard', JSON.stringify({ rev: 'r7', dirty: false }))
 
       flashcard.reviewCard('b', 5)
       await nextTick()
 
-      expect(syncEntry('flashcard')).toEqual({ version: 1, dirty: true })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r1', dirty: true })
     })
 
     it('treats a change during a snapshot download as a conflict', async () => {
@@ -506,7 +537,7 @@ describe('stateSync', () => {
 
       expect(flashcard.cards.get('b')!.interval).toBe(9)
       expect(sync.syncStatus.conflict).toBe(true)
-      expect(syncEntry('flashcard')).toEqual({ version: 2, dirty: false })
+      expect(syncEntry('flashcard')).toEqual({ rev: 'r2', dirty: false })
     })
 
     it('removes the sync entry when the store data cannot be written to localStorage', async () => {
@@ -522,6 +553,20 @@ describe('stateSync', () => {
       await vi.advanceTimersByTimeAsync(0)
 
       expect(flashcard.cards.get('b')!.interval).toBe(9)
+      expect(syncEntry('flashcard')).toBeNull()
+    })
+
+    it('removes the sync entry when a new entry cannot be written', async () => {
+      const { flashcard } = await startSynced()
+      const setItem = Storage.prototype.setItem
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, v) {
+        if (k === 'sync:flashcard') throw new DOMException('Quota exceeded', 'QuotaExceededError')
+        setItem.call(this, k, v)
+      })
+
+      flashcard.reviewCard('a', 5)
+      await nextTick()
+
       expect(syncEntry('flashcard')).toBeNull()
     })
 
